@@ -80,6 +80,17 @@ footer button,dialog button{background:#fff1cd}dialog button:first-child{backgro
 #claim{height:11cqw;font-size:4.5cqw;background:linear-gradient(#ffcf60,#ffab35);box-shadow:0 1cqw #cf7825;color:#693c19;text-shadow:none}
 #claim:disabled{background:#dfedc4;color:#497332;box-shadow:0 1cqw #b3cf87;cursor:default}
 #note{margin-top:3cqw}
+#coach,.teaching #msg,.teaching footer{display:none}
+.teaching #coach{display:block;margin:5cqw auto 3cqw;text-align:left;border-radius:5cqw;background:#fff9e8;padding:3.6cqw 4.6cqw;box-shadow:0 1cqw #eab976}
+#coach .row{gap:2cqw}
+#step{border-radius:6cqw;padding:.7cqw 2.5cqw;background:#427934;color:white;font-size:3.5cqw}
+#topic{flex:1;font-size:4.7cqw}
+#skip{box-shadow:none;color:#705535;font-size:3.7cqw;padding:1cqw 2cqw;background:#f6e6c6}
+#instruction{font-size:4cqw;font-weight:550;line-height:1.5;min-height:12cqw;margin-top:2cqw}
+.num.clue{color:white;background:#d55b1e;border-radius:50%;transform:scale(.91)}
+.cell.focus{outline:.72cqw solid #fff9bb;outline-offset:-1.6cqw;background-color:#ffba36;animation:guidePulse 1.25s ease-in-out infinite alternate}
+@keyframes guidePulse{to{background-color:#fff492;outline-color:#ef6817}}
+@media(prefers-reduced-motion:reduce){.cell.focus{animation:none}}
 </style>
 <svg id="farm" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice">
 <defs>
@@ -134,6 +145,7 @@ footer button,dialog button{background:#fff1cd}dialog button:first-child{backgro
 </g><g fill="#563822"><circle cx="63" cy="79" r="6"/><circle cx="117" cy="79" r="6"/></g>
 <g fill="#ff9969"><ellipse cx="52" cy="93" rx="10" ry="6"/><ellipse cx="128" cy="93" rx="10" ry="6"/></g></svg></header>
 <div id="frame"><div id="grid"></div></div>
+<section id="coach" aria-live="polite"><div class="row"><span id="step"></span><strong id="topic"></strong><button id="skip" onclick="finishGuide()">跳过引导</button></div><div id="instruction"></div></section>
 <div id="msg"></div>
 <div id="modes"><span data-icon="water">双击注水</span><span data-icon="cross">点按或拖动标空</span></div>
 <footer><div><button data-icon="undo" onclick="undo()" aria-label="撤销"></button><br>撤销</div><div><button data-icon="reset" onclick="resetBoard()" aria-label="重来"></button><br>重来</div><div><button data-icon="hint" onclick="hint()" aria-label="提示"></button><br>提示</div></footer>
@@ -185,7 +197,71 @@ function channel(source,fresh,bottom){
 function mark(a,i,erase){
  if(!misses.has(i)&&a[i]!==1)a[i]=erase?0:2
 }
-function start(k,resume=false){
+// The tutorial runs on the actual first puzzle. Replay is a temporary copy.
+let guiding=false,practice=false,lesson
+const bottomRow=[72,73,74,75,76,77,78,79,80]
+const lastColumn=[8,17,26,35,44,53,62,71]
+function tutorial(){
+ if(!guiding)return
+ const dry=bottomRow.filter(i=>!state[i])
+ const unmarked=lastColumn.filter(i=>!state[i])
+ if(!state[72])return [1,'双击注水','左边的 9 表示最下行要有 9 格水。双击左下角亮格，看看水能流到哪里。',[8],[72,73,74,75],1]
+ if(dry.length)return [2,'看清田埂','同一块田里，同层和下方一起进水。双击最下行剩余的田块，凑满 9 格。',[8],dry,1]
+ if(unmarked.length)return [3,'拖动标空','最右列上方是 1，田底已有 1 格水。从上往下拖过剩余亮格，打叉标空。',[17],unmarked,2]
+ if(!state[4])return [4,'从列推水位','第 5 列需要 9 格水。双击这列最上方，观察水如何填到这块田的底部。',[13],[4],1]
+ if(!state.slice(0,8).includes(2))return [5,'换你判断','第一行还缺水吗？找出这一行一个确定不用灌水的空格，单击打叉。',[0],[0,1,2,3,5,6,7],2]
+}
+function coach(){
+ lesson=tutorial()
+ if(guiding&&!lesson){finishGuide(true);return}
+ $('game').classList.toggle('teaching',guiding)
+ grid.querySelectorAll('.focus,.clue').forEach(el=>el.classList.remove('focus','clue'))
+ if(!lesson)return
+ const [step,title,body,nums,targets]=lesson
+ $('step').textContent=step+' / 5'
+ $('topic').textContent=title
+ $('instruction').textContent=body
+ $('skip').textContent=practice?'退出练习':'跳过引导'
+ nums.forEach(j=>$('num'+j).classList.add('clue'))
+ if(step!==5)targets.forEach(i=>$('c'+i).classList.add('focus'))
+ $('sub').textContent=practice?'操作练习':'新手引导'
+}
+function finishGuide(completed=false){
+ guiding=false
+ if(practice){
+  practice=false;home()
+  if(completed)popup('练习完成','原来的关卡和进度已保留。','<button onclick="enter(nextLevel())">继续游戏</button>')
+  return
+ }
+ coach()
+ $('sub').textContent='入门　·　9 × 9'
+ historyStack=[]
+ if(completed)$('msg').textContent='独立挑战：补齐第 5 列，让所有行列数字变绿。'
+ storeGame(false)
+}
+function storeGame(win){
+ if(practice)return
+ saved={level,state:win?null:state.slice(),done,misses:[...misses],guiding}
+ try{localStorage.farm9v1=JSON.stringify(saved)}catch{}
+}
+function lessonMove(ids,t){
+ const [step,title,body,nums,targets,tool]=lesson
+ const valid=ids.filter(i=>targets.includes(i))
+ if(t!==tool||!valid.length||step===5&&ids.length>1){
+  const note=t!==tool?(tool===1?'要连续点两下才能注水。':'点一下就能打叉。'):''
+  $('instruction').textContent=note+body
+  $('coach').animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],240)
+  return
+ }
+ const prev=state.slice()
+ for(const i of valid)if(t===1)setLayer(state,i,1);else mark(state,i,false)
+ draw(prev,valid[0])
+}
+
+function start(k,resume=false,replay=false){
+ practice=replay
+ guiding=replay||k===0&&!done.length&&(!saved.state&&saved.guiding===undefined||resume&&saved.guiding===true)
+ guiding=Boolean(guiding)
  $("home").hidden=true;$("game").hidden=false
  clearTimeout(winTimer);cancelTap();modal.close();level=k
  g=levels[k][0];answer=Array.from(levels[k][1],Number);n=Math.sqrt(g.length)
@@ -260,8 +336,9 @@ function draw(prev=[],source=-1){
  if(!done.includes(level))done.push(level)
  winTimer=setTimeout(()=>popup(level===29?'灌溉完成！':'禾苗喝饱啦！','第 '+(level+1)+' 关完成，已灌溉 '+done.length+' / 30 块农田',level<29?'<button onclick="start(level+1)">下一关 →</button>':'<button onclick="choose()">返回选关</button>'),delay)
  }
- saved={level,state:win?null:state.slice(),done,misses:[...misses]}
- try{localStorage.farm9v1=JSON.stringify(saved)}catch{}
+ if(guiding){coach();if(!guiding)return}
+ else coach()
+ storeGame(win)
 }
 function setLayer(a,i,t,erase=false){
  a.forEach((v,j)=>{
@@ -272,6 +349,7 @@ function setLayer(a,i,t,erase=false){
  })
 }
 function commit(ids,t,force=false){
+ if(guiding)return lessonMove(ids,t)
  if(misses.size>=3)return lost()
  const target=ids[0]
  if(t===1&&!answer[target]){
@@ -319,7 +397,7 @@ grid.onpointermove=e=>{
  drag.x=e.clientX;drag.y=e.clientY
  if(drag.ids.size>1){
   let a=state.slice(),ids=[...drag.ids]
-  for(let i of ids)mark(a,i,state[ids[0]]===2)
+  for(let i of ids)if(!guiding||lesson[5]===2&&lesson[4].includes(i))mark(a,i,!guiding&&state[ids[0]]===2)
   a.forEach((v,i)=>{if(state[i]!==v)$('c'+i).style.boxShadow='inset 0 0 0 4px #ef9250'})
  }
 }
@@ -413,7 +491,7 @@ function popup(title,body,actions=''){
  modal.showModal()
 }
 function choose(){popup('选择关卡','<div class="pick">'+levels.map((_,i)=>'<button class="'+(i===nextLevel()?'current':'')+'" onclick="enter('+i+')">'+(done.includes(i)?'✓':'')+(i+1)+'</button>').join('')+'</div>全程 9 × 9，每五关提升难度，换关会重置当前棋盘。')}
-function help(){popup('农田灌溉','<p>左侧和上方的数字分别表示每行、每列需要灌水的格数。先找 0 或需要全部灌满的行列。</p><p>粗田埂内是同一块田。双击选定高度，水从金色入水口流入，同层及下方一起灌水。再次双击可降低水位。点按只标一格，拖动只标经过的干格，从叉号起拖可擦除。</p><p>每关有三次机会。注水位置错误会留下红叉，重复点同一红叉不再扣机会。标空不扣机会。重来会清空本局并恢复机会。</p><p>田口和田底可能跨列。若田底所在列已经灌够，整块田都不能注水。数字全绿即可过关。</p>')}
+function help(){popup('农田灌溉','<p>左侧和上方的数字分别表示每行、每列需要灌水的格数。先找 0 或需要全部灌满的行列。</p><p>粗田埂内是同一块田。双击选定高度，水从金色入水口流入，同层及下方一起灌水。再次双击可降低水位。点按只标一格，拖动只标经过的干格，从叉号起拖可擦除。</p><p>每关有三次机会。注水位置错误会留下红叉，重复点同一红叉不再扣机会。标空不扣机会。重来会清空本局并恢复机会。</p><p>田口和田底可能跨列。若田底所在列已经灌够，整块田都不能注水。数字全绿即可过关。</p>',$('game').hidden?'<button onclick="start(0,false,true)">练习新手引导</button>':'')}
 
 
 // Round each turn inside its cell, then sample the channel by distance.
@@ -613,11 +691,12 @@ function nextLevel(){
 }
 function enter(i){start(i,i===saved.level&&!!saved.state)}
 function home(){
+ guiding=false;practice=false;lesson=null
  clearTimeout(winTimer);cancelTap();modal.close()
  $('game').hidden=true;$('home').hidden=false
  $('score').textContent='已通关 '+done.length+' / '+levels.length
  $('bar').style.width=(100*done.length/levels.length)+'%'
- const label=saved.state?.some(Boolean)?'继续挑战':done.length===levels.length?'再次挑战':'开始挑战'
+ const label=saved.guiding?'继续引导':!saved.state&&!done.length?'新手挑战':saved.state?.some(Boolean)?'继续挑战':done.length===levels.length?'再次挑战':'开始挑战'
  $('play').textContent=label+' · 第 '+(nextLevel()+1)+' 关'
  calendar()
 }
