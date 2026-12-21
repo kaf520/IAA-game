@@ -25,18 +25,18 @@ body,h1,small,dialog,footer button{color:#513c29}
 #grid,#grid *{touch-action:none;-webkit-touch-callout:none}
 
 .cell{
- transform:none;border:0;box-shadow:inset 0 0 0 .5px #99562268;
+ transform:none;border:0;
  background-color:var(--dirt);
- background-image:var(--grains),repeating-linear-gradient(155deg,#fff3bf30 0%,#fff1bc25 6%,#c575391a 9%,#c5753908 12%,transparent 15%,transparent 25%);
+ background-image:var(--grains),radial-gradient(ellipse at 40% 33%,#ffe2a18c,transparent 71%),linear-gradient(#fff2bc42,transparent 45%,#ba572416);
+ box-shadow:inset 0 0 0 .5px #a2572c99,inset 0 2px 1px #ffedb670,inset 0 -2px 2px #a5552928;
 }
-.cell.empty{background-color:#e7b987}
-.empty:after,.empty:before{background:#70412e;width:54%;box-shadow:0 1px #ffe3b5}
-.wet:after{content:"";position:absolute;inset:0;background:linear-gradient(#50deda,#11adc9);box-shadow:inset 0 0 0 .5px #007ebd88}
-.surface:after{background:linear-gradient(#caffee 6%,#56ede0 15%,#19b6cf)}
-.wet:before{content:"";position:absolute;inset:0;z-index:1;background:center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath fill='none' stroke='%23b7faff' stroke-width='2.7' stroke-linecap='round' d='M7 22q6 3 13 0m9 18q9 3 19 0'/%3E%3Cg fill='%23fff' opacity='.8'%3E%3Ccircle cx='44' cy='17' r='3'/%3E%3Ccircle cx='50' cy='24' r='1.7'/%3E%3C/g%3E%3C/svg%3E")}
-.wet:nth-child(even):before{background-position:0 5px}
-.wet.sprout:before{background:center/88% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cellipse cx='30' cy='45' rx='18' ry='4' fill='%230e9ebc' stroke='%23b8ffff' stroke-width='2'/%3E%3Cpath stroke='%23237645' stroke-width='3' stroke-linejoin='round' fill='%23cbf34d' d='M30 46V32Q10 33 8 15Q28 13 30 32Q30 10 53 9Q52 30 30 32Z'/%3E%3C/svg%3E")}
-
+.cell.empty{background:#e1a96e}
+.empty:after,.empty:before{background:linear-gradient(#995429,#713819);width:53%;height:10%;box-shadow:0 1px #ffe3b5}
+.wet:after{content:"";position:absolute;inset:0;background:linear-gradient(#0ccff9,#078bed);box-shadow:inset 0 0 0 .5px #006aba92}
+.surface:after{background:linear-gradient(#eeffff,#4cfaff 9%,#0edafa 36%,#0489eb)}
+.wet:before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 16% 4% at 33% 42%,#ffffffc9 65%,transparent),radial-gradient(circle at 73% 67%,white 4%,#9bffff 5%,transparent 8%),radial-gradient(circle at 61% 78%,white 2%,transparent 4%)}
+.wet:nth-child(odd):before{transform:scaleX(-1)}
+.wet.sprout:before{background:center 68%/82% no-repeat url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCA4MCI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImxlYWYiIHgxPSIuMzUiIHkxPSIwIiB4Mj0iLjY1IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZhZmY4YSIvPjxzdG9wIG9mZnNldD0iLjMyIiBzdG9wLWNvbG9yPSIjYjhmZjE2Ii8+PHN0b3Agb2Zmc2V0PSIuOCIgc3RvcC1jb2xvcj0iIzUzYjQwNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIwNzExOSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0ic3RlbSI+PHN0b3Agc3RvcC1jb2xvcj0iIzM0OTIxMSIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZTNmZjM3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDZhZjAxIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNDAiIGN5PSI2MyIgcng9IjIzIiByeT0iNiIgZmlsbD0iIzAzNmFjOCIgc3Ryb2tlPSIjYTZmZmZjIiBzdHJva2Utd2lkdGg9IjIuNSIvPgo8ZyBzdHJva2U9IiMxNjRmMzAiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHJlY3QgeD0iMzYiIHk9IjM3IiB3aWR0aD0iOCIgaGVpZ2h0PSIyNyIgcng9IjQiIGZpbGw9InVybCgjc3RlbSkiLz4KPHBhdGggZmlsbD0idXJsKCNsZWFmKSIgZD0iTTQwIDQ2QzIwIDUxIDYgNDIgNSAyNFE0IDE3IDEyIDE3QzMzIDE2IDQxIDI4IDQwIDQ2Wk00MSA0NFEzNyA5IDY5IDEwUTc2IDEwIDc1IDE4UTcyIDQ2IDQxIDQ0WiIvPgo8L2c+CjxwYXRoIGZpbGw9IiMzMzc3MGIiIGQ9Ik00MSA0OEwxNiAyOFEzMiAzNSA0MSA0M1E1MSAyOCA2NiAyMVoiLz4KPHBhdGggZD0iTTExIDI0UTE3IDIxIDI0IDI0TTUwIDI1UTU1IDE3IDY1IDE3IiBzdHJva2U9IndoaXRlIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPgo8L3N2Zz4K")}
 .filling:before,.filling:after{visibility:hidden}
 .cell.miss{background:#ffd4ab}
 .empty.miss:after,.empty.miss:before{background:#e62c29;height:12%;width:62%;box-shadow:0 0 0 1px #fff6d9}
@@ -367,12 +367,11 @@ const row=i=>Math.floor(i/n),sum=(a,ids)=>ids.filter(i=>a[i]===1).length
 function inlets(){
  return [...new Set(g)].map(id=>{
   const i=g.indexOf(id)
-  return `<g class="inlet" transform="translate(${i%n+.5} ${row(i)})" stroke="#54371f" stroke-width=".046" stroke-linejoin="round">
-   <rect x="-.205" y="-.156" width=".41" height=".31" rx=".07" fill="#df8734"/>
-   <rect x="-.233" y="-.16" width=".466" height=".108" rx=".05" fill="#ffdf82"/>
-   <rect x="-.255" y="-.013" width=".51" height=".205" rx=".087" fill="#ffc466"/>
-   <rect x="-.18" y=".04" width=".36" height=".107" rx=".052" fill="#175b72" stroke="none"/>
-   <path d="M-.125 .119H.125" stroke="#61f5ff" stroke-width=".054" stroke-linecap="round"/>
+  return `<g class="inlet" transform="translate(${i%n+.5} ${row(i)})" stroke="#173957" stroke-width=".04">
+   <rect x="-.218" y="-.173" width=".436" height=".337" rx=".09" fill="url(#brass)"/>
+   <rect x="-.273" y="-.048" width=".546" height=".272" rx=".108" fill="url(#brass)"/>
+   <rect x="-.192" y=".035" width=".384" height=".129" rx=".064" fill="url(#spout)" stroke-width=".024"/>
+   <path d="M-.163 -.005h.15" stroke="#fffee2" stroke-linecap="round" stroke-width=".035"/>
   </g>`
  }).join('')
 }
@@ -476,15 +475,12 @@ function start(k,resume=false,replay=false){
  grid.innerHTML='<span></span>'
  function num(j){grid.insertAdjacentHTML('beforeend','<span class="num" id="num'+j+'">'+goals[j]+'</span>')}
  for(let j=n;j<2*n;j++)num(j)
- let path=''
  for(let i=0;i<g.length;i++){
   let x=i%n,y=row(i)
   if(!x)num(y)
   let b=document.createElement('button');b.id='c'+i;b.dataset.i=i;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();commit([i],e.key==="Enter"?1:2)}};decorateSoil(b,i);grid.append(b)
-  if(x&&g[i-1]!=g[i])path+='M'+x+' '+y+'v1'
-  if(y&&g[i-n]!=g[i])path+='M'+x+' '+y+'h1'
  }
- grid.insertAdjacentHTML('beforeend',`<svg style="width:91%;inset:9% 0 0 9%;overflow:visible" viewBox="0 0 ${n} ${n}">${banks('M0 0H'+n+'V'+n+'H0Z'+path)}${inlets()}</svg>`)
+ grid.insertAdjacentHTML('beforeend',`<svg style="width:91%;inset:9% 0 0 9%;overflow:visible" viewBox="0 0 ${n} ${n}">${banks()}${inlets()}</svg>`)
  draw(state)
  if(misses.size>=3)lost()
 }
@@ -817,37 +813,51 @@ function pour(source,fresh,speed,bottom,route,travel){
 }
 
 function decorateSoil(cell,i){
- const shades=['#f4c98d','#efb97d','#f7ce96','#f1bf86']
+ const shades=['#e69b57','#efa963','#e9a367','#eca35e']
  cell.style.setProperty('--dirt',shades[Number(g[i])%4])
- let seed=(i+19)*7919
- function rand(){seed=seed*16807%2147483647;return seed/2147483647}
- let grains=''
- for(let k=0;k<6;k++){
-  const x=8+rand()*84,y=8+rand()*84,r=1+rand()*3
-  grains+=`<ellipse cx="${x}" cy="${y}" rx="${r*1.35}" ry="${r}" fill="${k%2?'#b9743a':'#fff3ba'}" opacity=".38"/>`
+ let seed=931+i*71
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ let stones=''
+ for(let k=0;k<4;k++){
+  const x=Math.round(16+rand()*68),y=Math.round(20+rand()*62),r=2+Math.round(rand()*3)
+  stones+=`<ellipse cx="${x}" cy="${y}" rx="${r*1.55}" ry="${r*.86}" fill="url(#sand)" opacity=".52" transform="rotate(-18 ${x} ${y})"/>`
  }
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${grains}</svg>`
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="sand" cx=".35" cy=".2" r=".8"><stop stop-color="#ffe0a0"/><stop offset=".45" stop-color="#dd914a"/><stop offset="1" stop-color="#a45526"/></radialGradient></defs>${stones}</svg>`
  cell.style.setProperty('--grains','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")')
 }
-function banks(path){
- // Layer the cast shadow, earthen edge and sunlit grass along the same boundaries.
- const stroke=(width,color,y=0)=>`<path d="${path}" transform="translate(0 ${y})" stroke="${color}" stroke-width="${width}"/>`
- let herbs=''
- for(let i=0;i<g.length;i++){
-  const x=i%n,y=row(i)
-  if((y===0||g[i-n]!==g[i])&&g.indexOf(g[i])!==i&&(i+y*2+level)%4===0){
-   herbs+=`<g transform="translate(${x+.52} ${y})"><path d="M0 .04Q-.17 .02 -.2 -.13Q-.06 -.14 0 -.02Q0 -.17 .12 -.2Q.17 -.08 0 .04" fill="#88bf39" stroke="#53752c" stroke-width=".026"/><circle cx=".19" cy="-.015" r=".046" fill="#fff5a0"/></g>`
-  }
+// Build a shared ridge network. Round elbows only where two perpendicular edges meet.
+function banks(){
+ const nodes=new Map()
+ function link(a,b){
+  if(!nodes.has(a))nodes.set(a,[])
+  nodes.get(a).push(b)
  }
- return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
- ${stroke(.224,'#9b562e44',.061)}
- ${stroke(.19,'#73472b',.032)}
- ${stroke(.162,'#57742d',-.004)}
- ${stroke(.102,'#90bd43',-.01)}
- ${stroke(.038,'#cce96a',-.045)}
- </g>${herbs}`
+ const stride=n+1
+ for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){
+  const i=y*n+x,p=y*stride+x
+  if(x<n&&(!y||y===n||g[i]!==g[i-n])){link(p,p+1);link(p+1,p)}
+  if(y<n&&(!x||x===n||g[i]!==g[i-1])){link(p,p+stride);link(p+stride,p)}
+ }
+ const pt=k=>[k%stride,Math.floor(k/stride)]
+ const between=(a,b,t)=>pt(a).map((v,j)=>v+t*(pt(b)[j]-v)).join(' ')
+ let path=''
+ for(const [p,branches] of nodes){
+  const [a,b]=branches
+  if(branches.length===2&&a+b!==2*p){
+   path+=`M${between(p,a,.5)}L${between(p,a,.22)}Q${pt(p)} ${between(p,b,.22)}L${between(p,b,.5)}`
+  }else for(const q of branches)path+=`M${pt(p)}L${between(p,q,.5)}`
+ }
+ const layers=[
+  [.32,'#52251c22',.018,.078],[.263,'#71351266',.01,.064],
+  [.224,'#123e51',0,.036],[.192,'#286320',0,.024],
+  [.18,'#489719',0,-.008],[.147,'#88cd16',-.009,-.021],
+  [.103,'#b8ed25',-.018,-.035],[.045,'#f6ff97',-.034,-.05]
+ ]
+ return `<defs>
+ <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fffbc1"/><stop offset=".25" stop-color="#ffe742"/><stop offset=".7" stop-color="#ffaf00"/><stop offset="1" stop-color="#eb6104"/></linearGradient>
+ <linearGradient id="spout" x2="0" y2="1"><stop stop-color="#041c51"/><stop offset=".42" stop-color="#0864c3"/><stop offset=".7" stop-color="#0ef6ff"/><stop offset="1" stop-color="#e4ffff"/></linearGradient>
+ </defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">${layers.map(([w,c,x,y])=>`<path transform="translate(${x} ${y})" d="${path}" stroke="${c}" stroke-width="${w}"/>`).join('')}</g>`
 }
-
 const rewards=[1,1,2,1,2,2,3]
 let wallet={day:0,last:0,hearts:0}
 function readWallet(){
