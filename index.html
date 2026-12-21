@@ -1,0 +1,631 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>灌溉小田 · 农田数独</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation}body{margin:0;color:#214c62;font: bold 16px system-ui,"PingFang SC",sans-serif;background:linear-gradient(#ffcca4,#ffedc9 29%,#8ddfdc 29%,#38bbc5 60%,#178da9);min-height:100svh;display:grid;place-items:center;user-select:none}
+#farm{position:fixed;width:100%;height:100%;inset:0;pointer-events:none}
+main{position:relative;width:min(94vw,54svh,500px);container-type:inline-size;text-align:center;padding:10px 0 18px}
+button{cursor:pointer;color:inherit;font:inherit;border:0;background:#fff9e9;border-radius:100px;box-shadow:0 4px #23597740;display:inline-flex;align-items:center;justify-content:center;gap:1.5cqw;padding:0}button:active{transform:translateY(2px)}button:hover{filter:brightness(1.04)}
+nav,footer,#modes,header{display:flex;align-items:center;justify-content:space-between}nav button,footer button{width:11cqw;height:11cqw}svg.icon{width:6cqw;height:6cqw}
+nav strong{font-size:5cqw;letter-spacing:.4cqw}header{height:25cqw;padding:0 6cqw 0 8cqw;text-align:left}h1{margin:0;font-size:8cqw;letter-spacing:.45cqw;color:#19465e;text-shadow:0 2px #fff7dd}small{font-size:3.6cqw;letter-spacing:.3cqw;color:#496778}
+#chick{width:35cqw;align-self:end;margin-bottom:-1.3cqw;z-index:1;pointer-events:none}
+#frame{border-radius:6cqw;background:#fff9e9;padding:3.6cqw 4.8cqw 4.8cqw 3.6cqw;box-shadow:0 1.5cqw #f3d6af,0 2.6cqw #166b8055,0 5cqw 9cqw #14617844;position:relative}
+#grid{display:grid;aspect-ratio:1;position:relative;align-items:stretch}
+.cell{border-radius:0;box-shadow:none;background:#eff8f5;border: .5px solid #c6dfe0;position:relative;overflow:hidden}
+.empty:after,.empty:before{content:'';position:absolute;width:42%;height:9%;background:#8daeba;transform:rotate(45deg);border-radius:10px}.empty:after{transform:rotate(-45deg)}
+.num{display:grid;place-items:center;font-weight:800;font-variant-numeric:tabular-nums}.done{color:#009b88}.over{color:#e25642}
+#grid>svg{position:absolute;inset:0;width:100%;pointer-events:none}
+#msg{font-size:3.65cqw;color:white;margin:6cqw -2cqw 3.5cqw;text-shadow:0 1px 3px #096882;min-height:5cqw}
+#modes{padding:1.2cqw;background:#14658080;border-radius:12cqw;width:83%;margin:auto}
+#modes button{width:49.7%;height:12cqw;background:none;color:white;box-shadow:none;font-size:4.5cqw}
+#modes .active{background:#fff8de;color:#17516b;box-shadow:0 3px #11557055}
+footer{justify-content:space-evenly;margin-top:5cqw;color:white;font-size:3.4cqw}
+footer button{color:#21546b;background:#e4faf7;margin-bottom:2cqw}footer div:last-child button{background:#ffdc83;color:#994f2d}
+dialog{width:min(88vw,410px);border:0;border-radius:26px;background:#fff9e9;color:#224d61;text-align:center;padding:24px;box-shadow:0 7px #efcca4}dialog::backdrop{background:#102f47a6}dialog button{padding:10px 19px;background:#addfde; margin:5px}dialog p{text-align:left;font-weight:500;line-height:1.75}dialog h2{margin:0 0 16px}.pick{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:12px}.pick button{padding:9px 0;margin:4px}.pick .current{background:#ffbe73}
+
+body,h1,small,dialog,footer button{color:#513c29}
+#grid,#grid *{touch-action:none;-webkit-touch-callout:none}
+
+.cell{
+ transform:none;border:0;box-shadow:inset 0 0 0 .5px #99562268;
+ background-color:var(--dirt);
+ background-image:var(--grains),repeating-linear-gradient(155deg,#fff3bf30 0%,#fff1bc25 6%,#c575391a 9%,#c5753908 12%,transparent 15%,transparent 25%);
+}
+.cell.empty{background-color:#e7b987}
+.empty:after,.empty:before{background:#70412e;width:54%;box-shadow:0 1px #ffe3b5}
+.wet:after{content:"";position:absolute;inset:0;background:linear-gradient(#50deda,#11adc9);box-shadow:inset 0 0 0 .5px #007ebd88}
+.surface:after{background:linear-gradient(#caffee 6%,#56ede0 15%,#19b6cf)}
+.wet:before{content:"";position:absolute;inset:0;z-index:1;background:center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath fill='none' stroke='%23b7faff' stroke-width='2.7' stroke-linecap='round' d='M7 22q6 3 13 0m9 18q9 3 19 0'/%3E%3Cg fill='%23fff' opacity='.8'%3E%3Ccircle cx='44' cy='17' r='3'/%3E%3Ccircle cx='50' cy='24' r='1.7'/%3E%3C/g%3E%3C/svg%3E")}
+.wet:nth-child(even):before{background-position:0 5px}
+.wet.sprout:before{background:center/88% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cellipse cx='30' cy='45' rx='18' ry='4' fill='%230e9ebc' stroke='%23b8ffff' stroke-width='2'/%3E%3Cpath stroke='%23237645' stroke-width='3' stroke-linejoin='round' fill='%23cbf34d' d='M30 46V32Q10 33 8 15Q28 13 30 32Q30 10 53 9Q52 30 30 32Z'/%3E%3C/svg%3E")}
+
+.filling:before,.filling:after{visibility:hidden}
+.cell.miss{background:#ffd4ab}
+.empty.miss:after,.empty.miss:before{background:#e62c29;height:12%;width:62%;box-shadow:0 0 0 1px #fff6d9}
+#lives{font-size:3.3cqw;line-height:1.2;display:flex;align-items:center;gap:1cqw}
+#lives b{font-size:4.2cqw;color:#e64c3b;letter-spacing:.45cqw}
+#lives i{font-style:normal;color:#acb1a2}
+#grid>svg{z-index:4}
+#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#modes{background:#285638cf;width:93%;padding:3cqw 4cqw;color:#fffbe3;font-size:3.8cqw}
+#modes span{display:flex;gap:1.5cqw;align-items:center}
+#modes span:first-child svg{color:#78efff}
+#msg,footer{text-shadow:0 1px 4px #204527}
+footer button,dialog button{background:#fff1cd}dialog button:first-child{background:#c2e393}
+#frame{box-shadow:0 1.5cqw #e7bd80,0 2.6cqw #67442566,0 5cqw 9cqw #32502144}
+.done{color:#238447}.over{color:#d33423}
+[hidden]{display:none!important}
+#home{position:relative;width:min(91vw,51svh,460px);container-type:inline-size;text-align:center;padding:12px 0 20px}
+#bank{background:#fffae8;border-radius:40px;padding:1.6cqw 3.8cqw;font-size:3.7cqw;box-shadow:0 1cqw #4d674333}
+#bank b,#week b,.bonus{color:#e95740;font-size:5cqw}
+.logo{font-size:14cqw;letter-spacing:.5cqw;font-weight:1000;color:#47732c;-webkit-text-stroke:1.8cqw #fff9dc;paint-order:stroke fill;filter:drop-shadow(0 1cqw #966137);line-height:1.35;margin:2cqw 0}
+.tag{display:inline-block;background:#865335;color:#fff6d6;padding:1cqw 6cqw;border-radius:2cqw;font-size:3.6cqw;letter-spacing:.4cqw}
+#mascot{width:45%;margin:1cqw auto -2cqw;position:relative;pointer-events:none}
+#mascot svg{display:block;width:100%}
+.panel{border-radius:6cqw;background:#fff9e8;box-shadow:0 1.35cqw #e1af6c,0 3cqw 4cqw #254b3455;padding:6cqw 6cqw 5cqw}
+#play,#claim{width:100%;background:linear-gradient(#96d957,#61ad38);color:white;text-shadow:0 .55cqw #48792a;font-size:6cqw;height:15cqw;box-shadow:inset 0 .8cqw #c9f893,0 1.3cqw #447d30}
+.progress,.row{display:flex;justify-content:space-between;align-items:center}
+.progress{margin:4.5cqw 1cqw 3cqw;gap:4cqw;font-size:3.7cqw}
+.progress div{flex:1;height:2.7cqw;background:#eadbbb;border-radius:6cqw;overflow:hidden}
+#bar{display:block;height:100%;background:#77bc40;border-radius:6cqw}
+#select{background:#ffe4a1;box-shadow:0 1cqw #e9bb63;width:100%;height:11cqw;font-size:4.5cqw}
+#select svg{width:4.8cqw}
+.daily{margin-top:6cqw;padding:4.5cqw}
+.row strong{font-size:5.3cqw}
+#count,#note{font-size:3.45cqw;color:#826345}
+#week{display:flex;gap:1cqw;margin:3cqw 0}
+#week div{flex:1;background:#f5e9cf;border-radius:2cqw;font-size:3cqw;padding:2.2cqw 0;line-height:1.5}
+#week .today{background:#ffdf89;box-shadow:inset 0 0 0 .6cqw #ed9c32}
+#week .taken{background:#dbefbf;color:#487934}
+#week .taken b{color:#487934}
+#week b{display:block;line-height:1.15}
+#claim{height:11cqw;font-size:4.5cqw;background:linear-gradient(#ffcf60,#ffab35);box-shadow:0 1cqw #cf7825;color:#693c19;text-shadow:none}
+#claim:disabled{background:#dfedc4;color:#497332;box-shadow:0 1cqw #b3cf87;cursor:default}
+#note{margin-top:3cqw}
+</style>
+<svg id="farm" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9cdef0"/><stop offset="1" stop-color="#fff7cd"/></linearGradient>
+<linearGradient id="grass" x2="0" y2="1"><stop stop-color="#accd60"/><stop offset="1" stop-color="#40855c"/></linearGradient>
+<pattern id="crop" width="108" height="76" patternUnits="userSpaceOnUse"><path d="M54 51Q29 52 30 32Q49 31 54 51Q54 26 77 24Q76 47 54 51" fill="#346338" opacity=".25"/></pattern>
+<g id="tree"><path stroke="#795939" stroke-width="14" d="M0 0v-82"/><ellipse cy="-80" rx="39" ry="63" fill="#508c56"/><ellipse cy="-99" cx="-7" rx="32" ry="46" fill="#79ae51"/></g>
+<path id="cloud" d="M0 0Q5 -17 36 -16Q59 -76 108 -38Q148 -46 160 -11Q195 -11 207 0Z" fill="#fffdf0"/>
+</defs>
+<rect width="1440" height="410" fill="url(#sky)"/>
+<circle cx="1100" cy="157" r="76" fill="#fff1a7"/>
+<use href="#cloud" x="145" y="136"/><use href="#cloud" x="1155" y="200"/><use href="#cloud" transform="translate(478 177) scale(.65)"/><use href="#cloud" transform="translate(808 134) scale(.8)"/>
+<path fill="#99c897" d="M0 305Q200 170 470 327Q730 100 997 316Q1180 172 1440 280V460H0"/>
+<path fill="#77ae65" d="M0 272Q240 445 660 276T1440 332V500H0"/>
+<use href="#tree" x="120" y="388"/><use href="#tree" transform="translate(370 390) scale(.75)"/><use href="#tree" x="1280" y="400"/>
+<g transform="translate(244 353)"><path fill="#fff0c2" d="M-98 42V-63L-38 -126H54L106 -63V42Z"/><path fill="#e97547" d="M-117 -55L-48 -137H64L128 -55H6L-42 -111L-93 -55Z"/><path fill="#deaf70" d="M7 -55H106V42H7Z"/><path fill="#945535" d="M-71 42V-27H-17V42Z"/><path stroke="#fff3cb" stroke-width="6" d="M-71 39L-17 -25M-17 39L-71 -25"/><circle cx="-44" cy="-66" r="13" fill="#629da0"/></g>
+<g transform="translate(1120 262)"><path fill="#fff1c8" d="M-30 0H30L57 146H-57Z"/><path fill="#e97246" d="M-48 0L0 -50L48 0"/><path stroke="#905435" stroke-width="19" d="M0 88v52"/><g stroke="#986039" stroke-width="7" fill="#fff7dd" transform="rotate(26)"><path id="blade" d="M0 0V-111H-25V-37H0"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/><circle r="12"/></g></g>
+<path fill="url(#grass)" d="M0 376Q325 342 720 420Q1120 349 1440 394V960H0"/>
+<path fill="#edc869" d="M0 425L514 504L0 654ZM1440 438L865 521L1440 672Z"/>
+<path fill="none" stroke="#ffe691" stroke-width="15" d="M0 480L419 505L0 583M1440 505L990 527L1440 607"/>
+<path fill="url(#crop)" d="M0 664L720 488L1440 684V960H0"/>
+<path d="M-50 931Q0 732 361 653T550 469" fill="none" stroke="#ceea92" stroke-width="87"/><path d="M-50 931Q0 732 361 653T550 469" fill="none" stroke="#67d5d5" stroke-width="67"/>
+</svg><section id="home">
+<nav><span id="bank"></span><button data-icon="help" aria-label="玩法说明" onclick="help()"></button></nav>
+<div class="logo">灌溉小田</div>
+<div class="tag">农 田 数 独</div>
+<div id="mascot"></div>
+<div class="panel">
+<button id="play" onclick="enter(nextLevel())"></button>
+<div class="progress"><span id="score"></span><div><i id="bar"></i></div></div>
+<button id="select" data-icon="menu" onclick="choose()">选择关卡</button>
+</div>
+<div class="panel daily">
+<div class="row"><strong>7 日签到</strong><span id="count"></span></div>
+<div id="week"></div>
+<button id="claim" onclick="claim()"></button>
+<div id="note">每天签到领爱心，机会用完时可复活</div>
+</div>
+</section>
+<main id="game" hidden>
+<nav><button data-icon="house" aria-label="返回首页" onclick="home()"></button><strong>灌溉小田</strong><button data-icon="help" aria-label="玩法" onclick="help()"></button></nav>
+<header><div><h1 id="title"></h1><small id="sub"></small><div id="lives" aria-live="polite"></div></div>
+<svg id="chick" viewBox="0 0 180 135">
+<g stroke="#67432b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#ffdb61" d="M34 126Q22 38 91 38T148 126Z"/>
+<path fill="#f5b94e" d="M43 54Q45 7 89 9Q135 5 139 54Z"/>
+<path fill="#dc6840" d="M44 35Q90 28 138 35L141 51H40Z"/>
+<ellipse cx="90" cy="51" rx="77" ry="11" fill="#ffde83"/>
+<path fill="#8bc75a" d="M118 36Q94 30 98 13Q118 14 118 36Q118 8 143 9Q141 32 118 36Z"/>
+<path fill="#ff9147" d="M77 87Q90 74 103 87Q90 104 77 87Z"/>
+<path fill="#ffe895" d="M57 128C49 101 15 106 13 123S50 139 57 128ZM123 128C129 101 164 106 167 123S131 139 123 128Z"/>
+</g><g fill="#563822"><circle cx="63" cy="79" r="6"/><circle cx="117" cy="79" r="6"/></g>
+<g fill="#ff9969"><ellipse cx="52" cy="93" rx="10" ry="6"/><ellipse cx="128" cy="93" rx="10" ry="6"/></g></svg></header>
+<div id="frame"><div id="grid"></div></div>
+<div id="msg"></div>
+<div id="modes"><span data-icon="water">双击注水</span><span data-icon="cross">点按或拖动标空</span></div>
+<footer><div><button data-icon="undo" onclick="undo()" aria-label="撤销"></button><br>撤销</div><div><button data-icon="reset" onclick="resetBoard()" aria-label="重来"></button><br>重来</div><div><button data-icon="hint" onclick="hint()" aria-label="提示"></button><br>提示</div></footer>
+</main><dialog id="modal"></dialog>
+<script>const levels=[["822215577822215577822205555880005555888800555333666999433469999444469999444469999", "000010000000010000000010000111110000111111000000111000011010000000010000111111111"], ["000222299000022233110022233110066255111666255418666255488776665888776555888866665", "000000011000000000000000000000011000000111011000111111100111111000111111111111111"], ["555622222555622222555622888555622288799444488771104033771100033777100333111133333", "111000000111011111111111111111111111000000011001100000001100000111100111111111111"], ["111111999111111999111111799111111799144051779448052277428222337222222333222222666", "000000000000000000000000000111111011100011001111011100111111001111111111111111000"], ["770042222770042221100022111111111111991111116993311666933386666333385666388885666", "000001111001101110111111111111111111001111110000011000000000000000000000000000000"], ["111110099111100099111100099111566666111556772333857772333888222333388822333344822", "000000000000000011000011111000000000111111111000011111000000111111100011111100111"], ["772222203771222003771133333111111133611111433691544444691554444688544444688444444", "110000010110000110111100000111111111011111011001000000111111111100111111111111111"], ["666666554666665554336665554339887722999111122990111122990011222990012222990022222", "000000001111111111001111111111111100111000000111000000111100000111100000111100000"], ["665550044665550044666555004688333399633337791233333391233333311223331111223333111", "000001100000001100111000110100000000100001101100000011100000011110001111111111111"], ["333888622339988662999988666999996666009946666007146666777144444777444444777445544", "000000011111100001111100111111111111001111111110011111000011111000111111111110011"], ["555011166555011666555011666355011769333001799330001777230008777222288884222228444", "111011100111011000111011000111011100111001111110001111011110111000000000000001000"], ["609991133600011111666012214556552114555555514555558884555558777555558777555555777", "010000011011100000000100000000000001000000011111110001111110000111111000111111111"], ["888222222444222229444200999444000099444333771444511111555516611555566661555566611", "000111111000111110000111000000111111000000000111000000000000000111100000111111100"], ["996666777999666777999966447911166647222866600222886600222666655222666555222663355", "110000111111000111111100001100000001000000011000110011000111111000111111111111111"], ["333333444333333444993605544992605544992225544112855544711855555711885555778888555", "000000000000000111111001111110101111111111111001011111000111111011111111111111111"], ["666444444666604554666605555666665555686665599888699999888312227333312277333337777", "000000000000001111111111111111111111101111100111111111111110000111110000111110000"], ["015555555011155555111665555111665553119664443299964433299994433779933338777733338", "100000000111111111111001111111001110110110000000011100100001111111111110111111111"], ["333355555333355522130005522110002222110000022111188626419988666444977666499977766", "000000000000000000000001100110001111111111111111100010010011000111000000111100011"], ["559667777559077777559077777558777222558777222558713344777711144777111111771111111", "001110000111000000111100000111000000111000111111001100111111111111111111111111111"], ["777700666777110006777112266977112264991114244991144444599344444533388884553388888", "000000000000000000000001100011001100110000100110000000011011111111100001111111111"], ["774466666774443366474433336444433366445833333555830000555110099222110999222111999", "000000000000000000111100000111100000110011111000110000000110011111110111111111111"], ["555555999555559999555555999855555699885666622116666622111770002117700002334444002", "000000111111111111111111111111111011111000000001111100000111110001111110110000110"], ["663311777443311777433331177333111777333388007233358097255555097555555997555555599", "110000000000000000100000000111000000111100111011111101011111101111111001111111100"], ["991133333991133333992222338992255888944555588944454888944444000777000000777766660", "001111111001111111000000110001100111111000011111101111111111000000000000111100001"], ["333333388333333388444666888446666668446666668422229917552229917552229917550029997", "000000000000000011000000111001111111001111111111110010001110010001110011001110001"], ["000066444003336444003555444005555544111559999112259999112228899222788888277788888", "000000000001111000001111000111111100000110000000010000110001100111011111100011111"], ["553339777555559977555555999551116699111166999111166222411162228411100228411100228", "001110111000000011000000111000001111000011111111111000011110000111111110111111111"], ["777222225799999255799999955779998555333388055333333045333333041333333001333330066", "000000001011111111011111111111110111000000011000000011000000011111111001111111100"], ["333330022333337222111777244111877294511887999588888999588888999888888996888888996", "000001111111110111000000100000011101000001000100000000111111000111111000111111110"], ["555552222115552222115555992105559999108855744100855744113336644333366664333366666", "000001111001111111001111001001110000011111111011111111110000011111100001111100000"]]</script>
+<script>const $=id=>document.getElementById(id),grid=$('grid'),modal=$('modal')
+const icons={
+ house:'M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9',
+ menu:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ help:'M9 8a3.2 3.2 0 1 1 5 3L12 13v1M12 18v.3 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+ water:'M12 2C9 7 5 10 5 14a7 7 0 0 0 14 0c0-4-4-7-7-12Z M9 14q0 3 3 3',
+ cross:'M5 5l14 14 M19 5L5 19',
+ undo:'M9 5L3 11l6 6 M4 11h10q7 0 7 8',
+ reset:'M4 5v6h6 M4 11a8.5 8.5 0 1 1 2 7',
+ hint:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Z M10 21h4'
+}
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[b.dataset.icon]+'"/></svg>'))
+let misses=new Set(),saved={}
+try{saved=JSON.parse(localStorage.farm9v1||'{}')}catch{}
+let done=saved.done||[],level,n,g,answer,state,historyStack,lines,goals
+const row=i=>Math.floor(i/n),sum=(a,ids)=>ids.filter(i=>a[i]===1).length
+function inlets(){
+ return [...new Set(g)].map(id=>{
+  const i=g.indexOf(id)
+  return `<g class="inlet" transform="translate(${i%n+.5} ${row(i)})" stroke="#54371f" stroke-width=".046" stroke-linejoin="round">
+   <rect x="-.205" y="-.156" width=".41" height=".31" rx=".07" fill="#df8734"/>
+   <rect x="-.233" y="-.16" width=".466" height=".108" rx=".05" fill="#ffdf82"/>
+   <rect x="-.255" y="-.013" width=".51" height=".205" rx=".087" fill="#ffc466"/>
+   <rect x="-.18" y=".04" width=".36" height=".107" rx=".052" fill="#175b72" stroke="none"/>
+   <path d="M-.125 .119H.125" stroke="#61f5ff" stroke-width=".054" stroke-linecap="round"/>
+  </g>`
+ }).join('')
+}
+// Follow connected cells only, ending at the first reachable newly flooded bottom cell.
+function channel(source,fresh,bottom){
+ const first=g.indexOf(g[source]),queue=[first],parent=new Map([[first,-1]])
+ for(const i of queue){
+  if(fresh[i]===bottom){
+   const route=[]
+   for(let j=i;j!==-1;j=parent.get(j))route.unshift([j%n+.5,row(j)+.5])
+   return [[first%n+.5,row(first)+.14],...route,[i%n+.5,row(i)+.82]]
+  }
+  for(const j of [i+n,i-1,i+1,i-n]){
+   if(g[i]!==g[j]||parent.has(j)||Math.abs(i%n-j%n)>1)continue
+   parent.set(j,i);queue.push(j)
+  }
+ }
+}
+function mark(a,i,erase){
+ if(!misses.has(i)&&a[i]!==1)a[i]=erase?0:2
+}
+function start(k,resume=false){
+ $("home").hidden=true;$("game").hidden=false
+ clearTimeout(winTimer);cancelTap();modal.close();level=k
+ g=levels[k][0];answer=Array.from(levels[k][1],Number);n=Math.sqrt(g.length)
+ state=resume&&saved.state?.slice()||answer.map(()=>0);historyStack=[]
+ misses=new Set(resume&&saved.state?saved.misses:[])
+ // Discard invalid water left by versions without mistake checking.
+ state.forEach((v,i)=>{if(v===1&&!answer[i])state[i]=0})
+ lines=Array.from({length:2*n},(_,j)=>answer.map((_,i)=>i).filter(i=>j<n?row(i)==j:i%n==j-n))
+ goals=lines.map(ids=>sum(answer,ids))
+ $('title').textContent='第 '+String(k+1).padStart(2,'0')+' 关'
+ $('sub').textContent=['入门','轻松','进阶','挑战','困难','大师'][Math.floor(k/5)]+'　·　'+n+' × '+n
+ grid.style.gridTemplateColumns=grid.style.gridTemplateRows='9% repeat('+n+',1fr)'
+ grid.style.fontSize=Math.min(5.6,34/n)+'cqw'
+ grid.innerHTML='<span></span>'
+ function num(j){grid.insertAdjacentHTML('beforeend','<span class="num" id="num'+j+'">'+goals[j]+'</span>')}
+ for(let j=n;j<2*n;j++)num(j)
+ let path=''
+ for(let i=0;i<g.length;i++){
+  let x=i%n,y=row(i)
+  if(!x)num(y)
+  let b=document.createElement('button');b.id='c'+i;b.dataset.i=i;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();commit([i],e.key==="Enter"?1:2)}};decorateSoil(b,i);grid.append(b)
+  if(x&&g[i-1]!=g[i])path+='M'+x+' '+y+'v1'
+  if(y&&g[i-n]!=g[i])path+='M'+x+' '+y+'h1'
+ }
+ grid.insertAdjacentHTML('beforeend',`<svg style="width:91%;inset:9% 0 0 9%;overflow:visible" viewBox="0 0 ${n} ${n}">${banks('M0 0H'+n+'V'+n+'H0Z'+path)}${inlets()}</svg>`)
+ draw(state)
+ if(misses.size>=3)lost()
+}
+function lost(){
+ const bonus=wallet.hearts?'<button onclick="revive()">用 1 颗爱心复活</button>':''
+ popup('本关机会已用完','已存爱心 '+wallet.hearts+' 颗。复活可保留棋盘并恢复一次机会。',bonus+'<button onclick="start(level)">重新挑战</button><button onclick="home()">首页</button>')
+}
+function revive(){
+ if(misses.size!==3||wallet.hearts<1)return
+ wallet.hearts--;saveWallet()
+ misses.delete([...misses].at(-1))
+ modal.close();draw(state)
+}
+let winTimer,pending,drag
+function cancelTap(){clearTimeout(pending?.timer);pending=null}
+function draw(prev=[],source=-1){
+ grid.querySelectorAll("canvas").forEach(c=>c.remove())
+ clearTimeout(winTimer)
+ let delay=0
+ const fresh=state.map((v,i)=>v===1&&prev[i]!==1?row(i):-1)
+ const bottom=Math.max(...fresh)
+ const speed=Math.min(660,2550/(bottom-row(source)+1))
+ const route=bottom>=0?channel(source,fresh,bottom):null
+ const travel=route?Math.min(1300,200+route.length*108):0
+ const crops=new Set()
+ $('lives').innerHTML='剩余机会 <b>'+'♥'.repeat(3-misses.size)+'<i>'+'♥'.repeat(misses.size)+'</i></b>'
+ for(const i of misses)state[i]=2
+ $('msg').textContent=level===0?(state.includes(1)?'看上方数字，补齐每列还差的水格':'最下行需要 9 格水，双击田底开始灌溉'):'田埂内水位齐平，数字表示需要灌溉的格数'
+ state.forEach((v,i)=>{
+ let b=$('c'+i)
+ b.className='cell '+(v==2?'empty':v===1?'wet'+(g[i-n]!=g[i]||state[i-n]!=1?' surface':''):'')
+ if(v===1&&!crops.has(g[i])){b.classList.add('sprout');crops.add(g[i])}
+ if(misses.has(i))b.classList.add('miss')
+ if(fresh[i]>=0)b.classList.add('filling')
+ b.setAttribute('aria-label',(row(i)+1)+'行'+(i%n+1)+'列'+(misses.has(i)?'注水错误':['未填','有水','标空'][v]))
+ })
+ if(route)delay=pour(source,fresh,speed,bottom,route,travel)
+ let over=false,win=true
+ lines.forEach((ids,j)=>{
+ let a=sum(state,ids),b=goals[j]
+ let bad=a>b||ids.filter(i=>state[i]!=2).length<b
+ $('num'+j).className='num '+(bad?'over':a==b?'done':'')
+ over||=bad;win&&=a==b
+ })
+ if(over)$('msg').textContent='红色数字无法满足，可撤销或调整水位'
+ if(win&&misses.size<3){
+ if(!done.includes(level))done.push(level)
+ winTimer=setTimeout(()=>popup(level===29?'灌溉完成！':'禾苗喝饱啦！','第 '+(level+1)+' 关完成，已灌溉 '+done.length+' / 30 块农田',level<29?'<button onclick="start(level+1)">下一关 →</button>':'<button onclick="choose()">返回选关</button>'),delay)
+ }
+ saved={level,state:win?null:state.slice(),done,misses:[...misses]}
+ try{localStorage.farm9v1=JSON.stringify(saved)}catch{}
+}
+function setLayer(a,i,t,erase=false){
+ a.forEach((v,j)=>{
+  if(g[i]!==g[j])return
+  const diff=(row(j)-row(i))*(t===1?1:-1)
+  if(erase){if(diff<=0&&v===t)a[j]=0}
+  else if(diff>=0)a[j]=t
+ })
+}
+function commit(ids,t,force=false){
+ if(misses.size>=3)return lost()
+ const target=ids[0]
+ if(t===1&&!answer[target]){
+  if(misses.has(target)){$('msg').textContent='红叉处不能注水，本次不扣机会';return}
+  misses.add(target)
+  draw(state)
+  $('msg').textContent='此格应为空，剩余 '+(3-misses.size)+' 次机会'
+  $('c'+target).animate([{transform:'scale(.76)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],310)
+  if(misses.size===3)winTimer=setTimeout(lost,650)
+  return
+ }
+ const prev=state.slice(),erase=!force&&state[ids[0]]===t
+ for(const i of ids){
+  if(t===1)setLayer(state,i,t,erase)
+  else{
+   if(force&&state[i]===1)setLayer(state,i,1,true)
+   mark(state,i,erase)
+  }
+ }
+ if(state.every((v,i)=>v===prev[i]))return
+ historyStack.push(prev);draw(prev,ids[0])
+}
+function flush(){
+ if(!pending)return
+ const i=pending.i;cancelTap();commit([i],2)
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.cell'))flush()},true)
+grid.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||!e.target.matches('.cell'))return
+ e.preventDefault()
+ const i=+e.target.dataset.i
+ const twice=pending?.i===i
+ if(twice)cancelTap();else flush()
+ grid.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,ids:new Set([i]),twice,x:e.clientX,y:e.clientY}
+}
+grid.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ const steps=Math.ceil(Math.hypot(dx,dy)/8)
+ for(let k=1;k<=steps;k++){
+  const el=document.elementFromPoint(drag.x+dx*k/steps,drag.y+dy*k/steps)
+  if(el?.matches('.cell'))drag.ids.add(+el.dataset.i)
+ }
+ drag.x=e.clientX;drag.y=e.clientY
+ if(drag.ids.size>1){
+  let a=state.slice(),ids=[...drag.ids]
+  for(let i of ids)mark(a,i,state[ids[0]]===2)
+  a.forEach((v,i)=>{if(state[i]!==v)$('c'+i).style.boxShadow='inset 0 0 0 4px #ef9250'})
+ }
+}
+function clearDrag(){drag=null;grid.querySelectorAll('.cell').forEach(b=>b.style.boxShadow='')}
+grid.onpointercancel=clearDrag
+grid.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ grid.onpointermove(e)
+ const ids=[...drag.ids],i=ids[0],twice=drag.twice
+ clearDrag()
+ if(ids.length>1)commit(ids,2)
+ else if(twice)commit(ids,1)
+ else pending={i,timer:setTimeout(flush,300)}
+}
+function undo(){if(misses.size>=3)return lost();if(historyStack.length){state=historyStack.pop();draw(state)}else $('msg').textContent='暂时没有可撤销的操作'}
+function resetBoard(){start(level)}
+const lineName=j=>j<n?'第 '+(j+1)+' 行':'第 '+(j-n+1)+' 列'
+const spot=i=>'第 '+(row(i)+1)+' 行第 '+(i%n+1)+' 列'
+function conflict(a){
+ for(let j=0;j<lines.length;j++){
+  const lo=sum(a,lines[j]),hi=lines[j].filter(i=>a[i]!==2).length
+  if(lo>goals[j]||hi<goals[j])return lineName(j)+'需要 '+goals[j]+' 格水，'+(lo>goals[j]?'却至少有 '+lo:'却最多只能有 '+hi)+' 格'
+ }
+}
+// A field has one waterline. Enumerate its feasible heights, then
+// prune heights whose row or column contributions exceed the bounds.
+function prove(a){
+ const direct=conflict(a)
+ if(direct)return direct
+ let fields=[...new Set(g)].map(id=>{
+  const ids=a.map((_,i)=>i).filter(i=>g[i]===id)
+  return [...new Set([...ids.map(row),n])].filter(h=>ids.every(i=>!a[i]||((row(i)>=h)===(a[i]===1)))).map(h=>lines.map(l=>l.filter(i=>g[i]===id&&row(i)>=h).length))
+ })
+ function search(d){
+  while(true){
+   const min=goals.map((_,j)=>d.reduce((s,o)=>s+o.at(-1)[j],0))
+   const max=goals.map((_,j)=>d.reduce((s,o)=>s+o[0][j],0))
+   let changed=false
+   for(let k=0;k<d.length;k++){
+    let o=d[k]
+    for(let j=0;j<goals.length;j++){
+     const keep=d[k].filter(v=>min[j]-o.at(-1)[j]+v[j]<=goals[j]&&max[j]-o[0][j]+v[j]>=goals[j])
+     if(!keep.length)return lineName(j)+'需要 '+goals[j]+' 格，但没有剩余水位能满足它'
+     if(keep.length<d[k].length)changed=true
+     d[k]=keep
+    }
+   }
+   if(!changed)break
+  }
+  const k=d.findIndex(o=>o.length>1)
+  if(k<0)return ''
+  for(const v of d[k])if(!search(d.map((o,i)=>i===k?[v]:o)))return ''
+  return '逐一尝试剩下的田块水位后，每种组合都会违反行列计数'
+ }
+ return search(fields)
+}
+let suggestion
+function suggest(i,t,reason){
+ suggestion={i,t}
+ const below=state.some((_,j)=>g[j]===g[i]&&row(j)>row(i))
+ const effect=t===1?'同田这一层及下方都要有水。':below?'同田这一层及上方都不能有水，本次只标这一格。':'田底无水，整块田都应为空，本次只标这一格。'
+ popup('看看这一步','<p>'+reason+'。</p><p>建议把 <b>'+spot(i)+'</b> '+(t===1?'注水':'标空')+'。'+effect+'</p>','<button onclick="applyHint()">应用提示</button>')
+}
+function applyHint(){
+ modal.close()
+ const {i,t}=suggestion
+ commit([i],t,true)
+ $('c'+i).animate([{outline:'4px solid #fa8837',outlineOffset:'-6px'}, {outline:'0 solid transparent',outlineOffset:'-6px'}],1100)
+}
+function hint(){
+ if(misses.size>=3)return lost()
+ const wrong=state.findIndex((v,i)=>v&&v!==(answer[i]?1:2))
+ if(wrong>=0){
+  const a=answer.map(()=>0);setLayer(a,wrong,state[wrong])
+  return suggest(wrong,answer[wrong]?1:2,'保留这里的'+(state[wrong]===1?'水':'空格')+'，按同田等水位推算，'+prove(a))
+ }
+ for(let j=0;j<lines.length;j++){
+  const l=lines[j],left=goals[j]-sum(state,l),free=l.filter(i=>!state[i])
+  if(free.length&&(!left||left===free.length))return suggest(free[0],left?1:2,lineName(j)+'目标为 '+goals[j]+'，已有 '+sum(state,l)+' 格水，'+(left?'还差 '+left+' 格，正好等于未定格数':'剩下的格子都不能灌水'))
+ }
+ for(const check of [conflict,prove])for(let i=0;i<state.length;i++)if(!state[i]){
+  const a=state.slice(),t=answer[i]?1:2
+  setLayer(a,i,3-t)
+  const why=check(a)
+  if(why)return suggest(i,t,'假设这里'+(t===1?'标空':'注水')+'，同田水位会一起变化。结合行列数字推算，'+why)
+ }
+ draw(state)
+}
+function popup(title,body,actions=''){
+ modal.innerHTML='<h2>'+title+'</h2>'+body+'<div style="margin-top:16px">'+actions+'<button onclick="modal.close()">关闭</button></div>'
+ modal.showModal()
+}
+function choose(){popup('选择关卡','<div class="pick">'+levels.map((_,i)=>'<button class="'+(i===nextLevel()?'current':'')+'" onclick="enter('+i+')">'+(done.includes(i)?'✓':'')+(i+1)+'</button>').join('')+'</div>全程 9 × 9，每五关提升难度，换关会重置当前棋盘。')}
+function help(){popup('农田灌溉','<p>左侧和上方的数字分别表示每行、每列需要灌水的格数。先找 0 或需要全部灌满的行列。</p><p>粗田埂内是同一块田。双击选定高度，水从金色入水口流入，同层及下方一起灌水。再次双击可降低水位。点按只标一格，拖动只标经过的干格，从叉号起拖可擦除。</p><p>每关有三次机会。注水位置错误会留下红叉，重复点同一红叉不再扣机会。标空不扣机会。重来会清空本局并恢复机会。</p><p>田口和田底可能跨列。若田底所在列已经灌够，整块田都不能注水。数字全绿即可过关。</p>')}
+
+
+// Round each turn inside its cell, then sample the channel by distance.
+function flowPath(route){
+ const points=[]
+ function add(x,y){
+  const p=points.at(-1)
+  points.push({x,y,d:p?p.d+Math.hypot(x-p.x,y-p.y):0})
+ }
+ add(...route[0])
+ for(let i=1;i<route.length-1;i++){
+  const [x,y]=route[i],a=route[i-1],b=route[i+1]
+  for(let k=0;k<=14;k++){
+   const f=k/14,u=.36*(1-f)**2,v=.36*f*f
+   add(x+u*(a[0]-x)+v*(b[0]-x),y+u*(a[1]-y)+v*(b[1]-y))
+  }
+ }
+ add(...route.at(-1))
+ const length=points.at(-1).d,samples=[]
+ for(let i=0,j=1;i<=200;i++){
+  const d=i*length/200
+  while(j<points.length-1&&points[j].d<d)j++
+  const a=points[j-1],b=points[j],f=(d-a.d)/(b.d-a.d)
+  samples.push([a.x+f*(b.x-a.x),a.y+f*(b.y-a.y)])
+ }
+ return samples
+}
+function pour(source,fresh,speed,bottom,route,travel){
+ const canvas=document.createElement('canvas')
+ canvas.id='flow';grid.append(canvas)
+ const c=canvas.getContext('2d'),unit=grid.clientWidth*.91/n
+ canvas.width=canvas.height=grid.clientWidth*3
+ c.scale(unit*3,unit*3)
+ const offset=.09*n/.91
+ c.translate(offset,offset)
+ const [cx]=route.at(-1),floor=bottom+1,top=row(source)
+ const field=new Path2D(),pool=new Path2D()
+ let radius=0
+ fresh.forEach((r,i)=>{
+  if(g[i]===g[source])field.rect(i%n,row(i),1,1)
+  if(r<0)return
+  pool.rect(i%n,r,1,1)
+  if(r===bottom)radius=Math.max(radius,Math.abs(i%n+.5-cx)+.55)
+ })
+ const spread=320+Math.min(radius*100,550),rise=speed*(floor-top)
+ const stop=travel+spread+rise,points=flowPath(route)
+ const clamp=f=>Math.max(0,Math.min(1,f))
+ const start=performance.now()
+ function dot(x,y,r,color,h=r){
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y,r,h,0,0,Math.PI*2);c.fill()
+ }
+ function frame(now){
+  if(!canvas.isConnected)return
+  const t=Math.max(0,now-start),age=t-travel
+  c.clearRect(-offset,-offset,n+offset,n+offset)
+  c.save();c.clip(field)
+  const w=clamp(age/spread),up=clamp((age-spread)/rise)
+  const height=floor-.21*w-(floor-top-.21)*up
+  const reach=radius*(1-(1-w)**2)+n*clamp(up*5)
+  if(age>0){
+   c.save();c.clip(pool)
+   const water=c.createLinearGradient(0,height,0,height+1.35)
+   water.addColorStop(0,'#8ffffb');water.addColorStop(.16,'#1ad8ef');water.addColorStop(1,'#038fd6')
+   c.beginPath()
+   for(let j=0;j<=180;j++){
+    const f=j/90-1,x=cx+f*reach
+    const y=height+(1-up)*(.058*Math.sin(6*x-t*.009)+.027*Math.sin(12*x+t*.015)+.2*f**6*(1-clamp(up*8)))
+    c.lineTo(x,y)
+   }
+   c.strokeStyle='#d6ffff';c.lineWidth=.08;c.stroke()
+   c.lineTo(cx+reach,floor);c.lineTo(cx-reach,floor);c.closePath();c.fillStyle=water;c.fill()
+   for(let j=0;j<40;j++){
+    const x=cx+Math.sin(j*13.2)*Math.min(reach,n),f=(age/930+j*.357)%1
+    if(height+.16+f*1.4<floor)dot(x,height+.16+f*1.4,.02+.028*(j%4),'#c3ffffaa')
+   }
+   c.restore()
+  }
+  // A changing sheet of water narrows in free fall and fans out on impact.
+  const end=Math.floor(200*clamp(t/travel)**1.4)
+  const fade=clamp((stop-t)/330)
+  c.globalAlpha=fade
+  let hit=points[end],left=[],right=[]
+  for(let j=0;j<=end;j++){
+   const [x,y]=points[j],a=points[Math.max(0,j-1)],b=points[Math.min(200,j+1)]
+   const angle=Math.atan2(b[1]-a[1],b[0]-a[0]),s=Math.sin(angle),q=Math.cos(angle)
+   const wave=Math.sin(j*.14-t*.013),bend=.036*wave+.026*Math.sin(j*.058+t*.008)
+   const width=.125+.05*Math.abs(q)+.038*wave+.022*Math.cos(j*.29-t*.017)+.12*clamp((j-180)/20)
+   const p=[x+s*bend,y-q*bend]
+   left.push([p[0]-s*width,p[1]+q*width]);right.push([p[0]+s*width,p[1]-q*width])
+   hit=p
+   if(age>0&&y>=height-.025)break
+  }
+  if(left.length>1){
+   c.beginPath()
+   for(const p of left)c.lineTo(...p)
+   for(const p of right.reverse())c.lineTo(...p)
+   c.closePath();c.fillStyle='#09bdeeeb';c.fill()
+   c.lineWidth=.027;c.strokeStyle='#a5ffff';c.stroke()
+   for(let j=0;j<left.length;j++){
+    const a=left[j],b=right[left.length-j-1],f=.35+.2*Math.sin(j*.11-t*.014)
+    if((j+200-Math.floor(t*.18)%40)%40<15)
+     dot(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,.045,'#caffff91')
+   }
+  }
+  dot(...hit,.15,'#86faff',.12)
+  if(age>0){
+   const [x,y]=hit
+   for(let j=0;j<24;j++){
+    const f=(age/490+j*.379)%1
+    dot(x+Math.sin(j*12.7)*f*.85,y-(1.2+j%5*.35)*f*(1-f)+f*.12,.075*(1-f),j%2?'#fff':'#72faff')
+   }
+   for(let j=0;j<8;j++)dot(x+Math.sin(j*23+t*.005)*.23,y+.028*Math.sin(j+t*.023),.065,'#eaffffcc')
+  }
+  c.restore()
+  if(t<stop)requestAnimationFrame(frame)
+  else{
+   canvas.remove()
+   for(const el of grid.querySelectorAll('.filling'))el.classList.remove('filling')
+  }
+ }
+ requestAnimationFrame(frame)
+ return stop+260
+}
+
+function decorateSoil(cell,i){
+ const shades=['#f4c98d','#efb97d','#f7ce96','#f1bf86']
+ cell.style.setProperty('--dirt',shades[Number(g[i])%4])
+ let seed=(i+19)*7919
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ let grains=''
+ for(let k=0;k<6;k++){
+  const x=8+rand()*84,y=8+rand()*84,r=1+rand()*3
+  grains+=`<ellipse cx="${x}" cy="${y}" rx="${r*1.35}" ry="${r}" fill="${k%2?'#b9743a':'#fff3ba'}" opacity=".38"/>`
+ }
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${grains}</svg>`
+ cell.style.setProperty('--grains','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")')
+}
+function banks(path){
+ // Layer the cast shadow, earthen edge and sunlit grass along the same boundaries.
+ const stroke=(width,color,y=0)=>`<path d="${path}" transform="translate(0 ${y})" stroke="${color}" stroke-width="${width}"/>`
+ let herbs=''
+ for(let i=0;i<g.length;i++){
+  const x=i%n,y=row(i)
+  if((y===0||g[i-n]!==g[i])&&g.indexOf(g[i])!==i&&(i+y*2+level)%4===0){
+   herbs+=`<g transform="translate(${x+.52} ${y})"><path d="M0 .04Q-.17 .02 -.2 -.13Q-.06 -.14 0 -.02Q0 -.17 .12 -.2Q.17 -.08 0 .04" fill="#88bf39" stroke="#53752c" stroke-width=".026"/><circle cx=".19" cy="-.015" r=".046" fill="#fff5a0"/></g>`
+  }
+ }
+ return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ ${stroke(.224,'#9b562e44',.061)}
+ ${stroke(.19,'#73472b',.032)}
+ ${stroke(.162,'#57742d',-.004)}
+ ${stroke(.102,'#90bd43',-.01)}
+ ${stroke(.038,'#cce96a',-.045)}
+ </g>${herbs}`
+}
+
+const rewards=[1,1,2,1,2,2,3]
+let wallet={day:0,last:0,hearts:0}
+function readWallet(){
+ try{Object.assign(wallet,JSON.parse(localStorage.farmCheckIn||'{}'))}catch{}
+}
+function saveWallet(){
+ try{localStorage.farmCheckIn=JSON.stringify(wallet)}catch{
+  $('note').textContent='浏览器未允许保存，奖励仅在本次打开时有效'
+ }
+}
+function localDay(){
+ const d=new Date()
+ return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()
+}
+function calendar(){
+ readWallet()
+ const claimed=wallet.last>=localDay()
+ const day=wallet.day===7&&!claimed?0:wallet.day
+ $('bank').innerHTML='<b>♥</b> 复活爱心 × '+wallet.hearts
+ $('count').textContent='本轮已签 '+day+' / 7 天'
+ $('week').innerHTML=rewards.map((r,i)=>{
+  const taken=i<day
+  return '<div class="'+(taken?'taken':i===day&&!claimed?'today':'')+'">第'+(i+1)+'天<b>'+(taken?'✓':'♥')+'</b>'+(taken?'已领':'×'+r)+'</div>'
+ }).join('')
+ $('claim').disabled=claimed
+ $('claim').textContent=claimed?'今日已签到，明天再来':'立即签到  +'+rewards[day]+' ♥'
+}
+function claim(){
+ calendar()
+ if($('claim').disabled)return
+ wallet.day=wallet.day%7+1
+ wallet.last=localDay()
+ wallet.hearts+=rewards[wallet.day-1]
+ saveWallet();calendar()
+ $('bank').animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],450)
+}
+function nextLevel(){
+ if(saved.state)return saved.level
+ const next=levels.findIndex((_,i)=>!done.includes(i))
+ return next<0?0:next
+}
+function enter(i){start(i,i===saved.level&&!!saved.state)}
+function home(){
+ clearTimeout(winTimer);cancelTap();modal.close()
+ $('game').hidden=true;$('home').hidden=false
+ $('score').textContent='已通关 '+done.length+' / '+levels.length
+ $('bar').style.width=(100*done.length/levels.length)+'%'
+ const label=saved.state?.some(Boolean)?'继续挑战':done.length===levels.length?'再次挑战':'开始挑战'
+ $('play').textContent=label+' · 第 '+(nextLevel()+1)+' 关'
+ calendar()
+}
+const mascot=$('chick').cloneNode(true)
+mascot.removeAttribute('id')
+$('mascot').append(mascot)
+home()
+window.addEventListener('storage',calendar)
+window.addEventListener('focus',calendar)
+setInterval(()=>{if(!$('home').hidden)calendar()},30000)
+</script></html>
