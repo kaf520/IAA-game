@@ -209,7 +209,8 @@ function tutorial(){
  if(dry.length)return [2,'看清田埂','同一块田里，同层和下方一起进水。双击最下行剩余的田块，凑满 9 格。',[8],dry,1]
  if(unmarked.length)return [3,'拖动标空','最右列上方是 1，田底已有 1 格水。从上往下拖过剩余亮格，打叉标空。',[17],unmarked,2]
  if(!state[4])return [4,'从列推水位','第 5 列需要 9 格水。双击这列最上方，观察水如何填到这块田的底部。',[13],[4],1]
- if(!state.slice(0,8).includes(2))return [5,'换你判断','第一行还缺水吗？找出这一行一个确定不用灌水的空格，单击打叉。',[0],[0,1,2,3,5,6,7],2]
+ const blanks=lines[0].filter(i=>!state[i])
+ if(blanks.length)return [5,'整行标空',`第一行只需 1 格水，已经够了。点按或横向拖动，把剩下的 ${blanks.length} 格全部打叉。`,[0],blanks,2]
 }
 function coach(){
  lesson=tutorial()
@@ -247,7 +248,7 @@ function storeGame(win){
 function lessonMove(ids,t){
  const [step,title,body,nums,targets,tool]=lesson
  const valid=ids.filter(i=>targets.includes(i))
- if(t!==tool||!valid.length||step===5&&ids.length>1){
+ if(t!==tool||!valid.length){
   const note=t!==tool?(tool===1?'要连续点两下才能注水。':'点一下就能打叉。'):''
   $('instruction').textContent=note+body
   $('coach').animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],240)
