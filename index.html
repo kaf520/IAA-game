@@ -163,6 +163,17 @@ const icons={
  hint:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Z M10 21h4'
 }
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[b.dataset.icon]+'"/></svg>'))
+// One-time playtest reset, scoped to this game's keys on the current browser.
+if(location.hash==='#fresh-7a492b'){
+ try{
+  const flag='farmFresh7a492b'
+  if(!localStorage.getItem(flag)){
+   for(const key of ['farm9v1','farmCheckIn','farm1'])localStorage.removeItem(key)
+   localStorage.setItem(flag,'1')
+  }
+  history.replaceState(null,'',location.pathname+location.search)
+ }catch{}
+}
 let misses=new Set(),saved={}
 try{saved=JSON.parse(localStorage.farm9v1||'{}')}catch{}
 let done=saved.done||[],level,n,g,answer,state,historyStack,lines,goals
