@@ -310,9 +310,31 @@ main{width:min(94vw,51svh,500px)}
 @keyframes bob{to{transform:translateY(-7px)}}
 #videoSlot progress{display:block;margin:14px auto;width:90%;accent-color:#70ae1d}
 #videoSlot p{text-align:center;font-size:14px}
+#home nav #bag{width:auto;min-width:0;white-space:nowrap;font-size:3.4cqw;padding:0 2cqw;gap:.6cqw;position:relative}
+#home nav{gap:2cqw}
+#home nav #bag.ready:after{content:'';position:absolute;right:0;top:0;background:#fa4226;border:2px solid white;border-radius:50%;width:9px;height:9px}
+footer button{position:relative}
+footer button:after{content:attr(data-count);position:absolute;right:-2cqw;bottom:-1cqw;background:#418815;border:2px solid white;border-radius:20px;color:white;min-width:5cqw;line-height:5cqw;font-size:3.5cqw;font-weight:800;text-shadow:none}
+footer button[data-count="+"]:after{background:#cf5811}
+.event{padding:12px;background:linear-gradient(125deg,#e0f8a7,#fff1b1);border-radius:16px;color:#4d7020}
+.event p,.rules{margin:6px 0;text-align:center;font-size:14px}
+.inventory{display:flex;gap:6px;margin:14px 0}
+.inventory button,.inventory button:first-child{flex:1;min-width:0;margin:0;flex-direction:column;background:#ffe6b2;padding:12px 0;border-radius:16px;font-size:14px;color:#78431d}
+.inventory svg{width:32px}
+.inventory small{letter-spacing:0;color:white;font-size:12px;padding:4px 7px;background:#468924;border-radius:18px}
+#daily #week .dayItem{display:flex;align-items:center;gap:.6cqw;font-size:3.45cqw;margin-top:1cqw}
+.dayItem svg{width:4cqw}
+#week em{bottom:7cqw}
+#week div:last-child em{bottom:0;right:0}
+#week div:last-child strong{font-size:3.5cqw}
+#week div:last-child .amount{min-width:9cqw}
+#week div:last-child .hearts svg{width:9cqw}
+#daily #week div:last-child{padding-right:5cqw}
+#week div:last-child .dayItem{white-space:nowrap}
+@media(max-height:650px){#daily .harvest{display:none}#daily .row{margin-top:10px}}
 </style>
 <section id="home">
-<nav><button id="person" aria-label="个人信息" onclick="profile()"></button><span id="bank"></span>
+<nav><button id="person" aria-label="个人信息" onclick="profile()"></button><span id="bank"></span><button id="bag" onclick="bag()" aria-label="我的道具与每日丰收"><svg viewBox="0 0 28 28" width="22" fill="#eb9232" stroke="#82411d" stroke-width="1.6"><rect x="10" y="2" width="8" height="8" rx="3" fill="none"/><rect x="4" y="6" width="20" height="19" rx="6"/><rect x="7" y="15" width="14" height="8" rx="2" fill="#ffd363"/><path d="M8 10h12M14 15v4"/></svg><span id="eventText"></span></button>
 <button data-icon="help" aria-label="玩法说明" onclick="help()"></button>
 <button id="prefs" aria-label="设置" onclick="settings()"><svg viewBox="0 0 24 24" width="60%" fill="currentColor"><path fill-rule="evenodd" d="M10 1h4l1 3 2 1 3-1 2 4-2 2v4l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-4L2 8l2-4 3 1 2-1zM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg></button></nav>
 <div class="brand"><h1><img src="logo.webp" alt="灌溉小田"></h1><div>农田数独</div></div>
@@ -326,7 +348,7 @@ main{width:min(94vw,51svh,500px)}
 <dialog id="daily"><h2>七日签到<button class="close" aria-label="关闭" onclick="daily.close()">×</button></h2>
 <div class="daily">
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ruby" x2="0.3" y2="1"><stop stop-color="#ffa18c"/><stop offset=".36" stop-color="#ff5848"/><stop offset=".7" stop-color="#ff3225"/><stop offset="1" stop-color="#dd1612"/></linearGradient></defs></svg>
-<div class="harvest"><i class="art a3"></i><strong>七日丰收季</strong><span>第 7 天领 3 颗复活爱心</span></div>
+<div class="harvest"><i class="art a3"></i><strong>七日丰收季</strong><span>每日领爱心和道具</span></div>
 <div class="row"><strong id="stock"></strong><span id="count"></span></div>
 <div id="week"></div>
 <button id="claim" onclick="claim()"></button>
@@ -626,9 +648,10 @@ function start(k,resume=false,replay=false){
 }
 function lost(){
  const bonus=wallet.hearts?'<button onclick="revive()">用 1 颗爱心复活</button>':''
- popup('本关机会已用完','已存爱心 '+wallet.hearts+' 颗。复活可保留棋盘并恢复一次机会。',bonus+'<button onclick="start(level)">重新挑战</button><button onclick="home()">首页</button>')
+ popup('本关机会已用完','已存爱心 '+wallet.hearts+' 颗。复活可保留棋盘并恢复一次机会。',bonus+'<button onclick="start(level)">免费重新挑战</button><button onclick="home()">首页</button>')
 }
 function revive(){
+ readWallet()
  if(misses.size!==3||wallet.hearts<1)return
  wallet.hearts--;saveWallet()
  misses.delete([...misses].at(-1))
@@ -679,10 +702,13 @@ function draw(prev=[],source=-1){
   return
  }
  if(win&&misses.size<3){
+ readWallet()
+ wallet.harvest=localDay();saveWallet();stockUI()
+ const gift=wallet.collected!==localDay()?'<button onclick="bag()">领取每日奖励</button>':''
  if(!done.includes(level))done.push(level);feedback(990)
  winTimer=setTimeout(()=>{
-  if(replaying)return popup('重玩完成','第 '+(level+1)+' 关再次通关！','<button onclick="choose()">选择关卡</button><button onclick="home()">返回首页</button>')
-  popup(done.length===levels.length?'灌溉完成！':'禾苗喝饱啦！','第 '+(level+1)+' 关完成，已灌溉 '+done.length+' / 30 块农田',done.length<levels.length?'<button onclick="enter(nextLevel())">下一关 →</button>':'<button onclick="choose()">返回选关</button>')
+  if(replaying)return popup('重玩完成','第 '+(level+1)+' 关再次通关！',gift+'<button onclick="choose()">选择关卡</button><button onclick="home()">返回首页</button>')
+  popup(done.length===levels.length?'灌溉完成！':'禾苗喝饱啦！','第 '+(level+1)+' 关完成，已灌溉 '+done.length+' / 30 块农田',gift+(done.length<levels.length?'<button onclick="enter(nextLevel())">下一关 →</button>':'<button onclick="choose()">返回选关</button>'))
  },delay)
  }
  coach()
@@ -761,8 +787,87 @@ grid.onpointerup=e=>{
  else if(twice)commit(ids,1)
  else pending={i,timer:setTimeout(flush,300)}
 }
-function undo(){if(misses.size>=3)return lost();if(historyStack.length){state=historyStack.pop();draw(state)}else $('msg').textContent='暂时没有可撤销的操作'}
-function resetBoard(){start(level)}
+const toolsByKey={undo:'撤销',reset:'重来',hint:'提示'}
+const itemDays=['undo','hint','reset','undo','hint','reset','hint']
+function stockUI(){
+ const ready=wallet.harvest===localDay()&&wallet.collected!==localDay()
+ $('eventText').textContent=ready?'丰收可领':'我的道具'
+ $('bag').classList.toggle('ready',ready)
+ for(const [id,label] of Object.entries(toolsByKey)){
+  const btn=document.querySelector('footer [data-icon="'+id+'"]')
+  btn.dataset.count=wallet[id]||'+'
+  btn.title=label+'剩余 '+wallet[id]+' 次'
+ }
+}
+function toolIcon(id){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg>'
+}
+function bag(){
+ readWallet()
+ const ready=wallet.harvest===localDay(),taken=wallet.collected===localDay()
+ const items=Object.entries(toolsByKey).map(([id,label])=>`<button onclick="pickTool('${id}')">${toolIcon(id)}${label} × ${wallet[id]}<small>${taken||!ready?'看视频 +1':'领取 +1'}</small></button>`).join('')
+ sheet('我的道具',`<div class="event"><strong>每日丰收</strong><p>${taken?'今日已领取，明天再来。':ready?'今天已通关！任选一件免费领取。':'每天通关或重玩成功 1 次，自选一件道具。'}</p></div><div class="inventory">${items}</div><p class="rules">首次赠送每种道具各 1 次，跨关保留。七日签到或看完模拟视频也能补充。</p><button onclick="openDaily()">前往签到</button>`)
+}
+function pickTool(id){
+ readWallet()
+ if(wallet.harvest!==localDay()||wallet.collected===localDay())return offer(id)
+ wallet.collected=localDay();wallet[id]++
+ saveWallet();calendar();feedback(880)
+ const cleared=!$('game').hidden&&state.every((v,i)=>(v===1)===!!answer[i])
+ popup('领取成功',toolsByKey[id]+' +1，现有 '+wallet[id]+' 次。',cleared?'<button onclick="enter(nextLevel())">继续挑战</button><button onclick="home()">首页</button>':'')
+}
+function openDaily(){
+ modal.close();calendar();$('daily').showModal()
+}
+function offer(id){
+ popup('补充'+toolsByKey[id],'看完模拟视频可获得 1 次'+toolsByKey[id]+'，不会自动使用。',`<button class="primary" onclick="refill('${id}')">${camera} 看视频领 1 次</button><button onclick="openDaily()">签到</button><button onclick="bag()">每日丰收</button>`)
+}
+async function refill(id){
+ if(videoPending)return
+ videoPending=true
+ try{
+  if(!await simulateRewardedVideo('item_'+id))return
+  readWallet();wallet[id]++;saveWallet();calendar();feedback(880)
+  popup('获得'+toolsByKey[id]+' × 1','现有 '+wallet[id]+' 次，已存入道具背包。')
+ }finally{videoPending=false}
+}
+function spend(id){
+ readWallet()
+ if(!wallet[id]){offer(id);return false}
+ wallet[id]--;saveWallet();stockUI()
+ return true
+}
+function playable(){
+ if(guiding)return false
+ if(misses.size>=3){lost();return false}
+ if(state.every((v,i)=>(v===1)===!!answer[i])){draw(state);return false}
+ return true
+}
+function undo(){
+ if(!playable())return
+ while(historyStack.length&&historyStack.at(-1).every((v,i)=>misses.has(i)||v===state[i]))historyStack.pop()
+ if(!historyStack.length){$('msg').textContent='暂无可撤销的操作，未消耗道具';return}
+ if(!spend('undo'))return
+ state=historyStack.pop();draw(state)
+}
+function resetBoard(){
+ if(!playable())return
+ if(!state.some(Boolean)){$('msg').textContent='棋盘还未落子，未消耗道具';return}
+ readWallet()
+ if(!wallet.reset)return offer('reset')
+ popup('重来一次？','清空本局棋盘并恢复 3 次机会。剩余 '+wallet.reset+' 次。','<button onclick="restartWithItem()">消耗 1 次重来</button>')
+}
+function restartWithItem(){
+ if(playable()&&state.some(Boolean)&&spend('reset'))start(level)
+}
+function hint(){
+ if(!playable())return
+ readWallet()
+ const key=level+'-'+state.join('')
+ if(wallet.hintBoard===key)return findHint()
+ if(!wallet.hint)return offer('hint')
+ popup('查看提示？','查看解题思路消耗 1 次，是否落子由你决定。剩余 '+wallet.hint+' 次。','<button onclick="findHint()">消耗 1 次查看</button>')
+}
 const lineName=j=>j<n?'第 '+(j+1)+' 行':'第 '+(j-n+1)+' 列'
 const spot=i=>'第 '+(row(i)+1)+' 行第 '+(i%n+1)+' 列'
 function conflict(a){
@@ -805,6 +910,11 @@ function prove(a){
 }
 let suggestion
 function suggest(i,t,reason){
+ const key=level+'-'+state.join('')
+ if(wallet.hintBoard!==key){
+  if(!spend('hint'))return
+  wallet.hintBoard=key;saveWallet()
+ }
  suggestion={i,t}
  const below=state.some((_,j)=>g[j]===g[i]&&row(j)>row(i))
  const effect=t===1?'同田这一层及下方都要有水。':below?'同田这一层及上方都不能有水，本次只标这一格。':'田底无水，整块田都应为空，本次只标这一格。'
@@ -816,7 +926,7 @@ function applyHint(){
  commit([i],t,true)
  $('c'+i).animate([{outline:'4px solid #fa8837',outlineOffset:'-6px'}, {outline:'0 solid transparent',outlineOffset:'-6px'}],1100)
 }
-function hint(){
+function findHint(){
  if(misses.size>=3)return lost()
  const wrong=state.findIndex((v,i)=>v&&v!==(answer[i]?1:2))
  if(wrong>=0){
@@ -1014,7 +1124,7 @@ function banks(){
  </defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">${layers.map(([w,c,x,y])=>`<path transform="translate(${x} ${y})" d="${path}" stroke="${c}" stroke-width="${w}"/>`).join('')}</g>`
 }
 const rewards=[1,1,2,1,2,2,3]
-let wallet={day:0,last:0,hearts:0}
+let wallet={day:0,last:0,hearts:0,undo:1,reset:1,hint:1}
 function readWallet(){
  try{Object.assign(wallet,JSON.parse(localStorage[saveKeys.daily]||'{}'))}catch{}
 }
@@ -1032,7 +1142,7 @@ function heartIcon(){
  return '<svg viewBox="0 0 60 56" aria-hidden="true"><path fill="url(#ruby)" stroke="#ba3120" stroke-width="2" d="M30 52C20 46 3 34 3 19C3 3 21-2 30 11C39-2 57 3 57 19C57 34 40 46 30 52Z"/><path d="M10 18Q11 10 19 10" stroke="#fff7df" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'
 }
 function calendar(){
- readWallet()
+ readWallet();stockUI()
  const date=localDay(),claimed=wallet.last>=date,bonus=wallet.last===date&&wallet.bonusDate!==date
  const day=wallet.day===7&&!claimed?0:wallet.day
  $('bank').innerHTML='<b>♥</b> '+wallet.hearts
@@ -1041,16 +1151,17 @@ function calendar(){
  $('count').textContent='本轮已签 '+day+' / 7 天'
  $('week').innerHTML=rewards.map((r,i)=>{
   const taken=i<day,today=i===(claimed?day-1:day)
-  return `<div class="${taken?'taken':''} ${today?'today':''}"><strong>第 ${i+1} 天${i===6?' · 丰收礼包':''}</strong><span class="hearts">${heartIcon().repeat(r)}</span><span class="amount">× ${r}</span>${taken?'<em aria-label="已领">✓</em>':''}</div>`
+  return `<div class="${taken?'taken':''} ${today?'today':''}"><strong>第 ${i+1} 天${i===6?' · 丰收礼包':''}</strong><span class="hearts">${heartIcon().repeat(r)}</span><span class="amount">× ${r}</span><span class="dayItem">${toolIcon(itemDays[i])}${toolsByKey[itemDays[i]]} +1</span>${taken?'<em aria-label="已领">✓</em>':''}</div>`
  }).join('')
  const button=$('claim')
  button.disabled=claimed&&!bonus
  button.classList.toggle('extra',bonus)
- button.innerHTML=bonus?camera+'看视频再领一次':claimed?'今日已领完，明天再来':'立即签到　+'+rewards[day]+' ♥'
- $('note').textContent=bonus?'已签到 · 再领 '+rewards[day-1]+' 颗爱心（模拟视频）':claimed?'爱心已存入，挑战失败时可用来复活':'每天免费签到，漏签不清零'
+ button.innerHTML=bonus?camera+'看视频再领一次':claimed?'今日已领完，明天再来':'立即签到 · '+toolsByKey[itemDays[day]]+' +1　♥ ×'+rewards[day]
+ $('note').textContent=bonus?'模拟视频可再领 '+rewards[day-1]+' 颗爱心和 1 次'+toolsByKey[itemDays[day-1]]:claimed?'爱心已存入，挑战失败时可用来复活':'每天免费签到，漏签不清零'
 }
 function award(amount){
  wallet.hearts+=amount
+ wallet[itemDays[wallet.day-1]]++
  saveWallet();calendar()
  $('stock').animate([{transform:'scale(1)'},{transform:'scale(1.14)',color:'#e54324'},{transform:'scale(1)'}],520)
  feedback(880)
@@ -1095,7 +1206,7 @@ async function claim(){
   wallet.bonusDate=date
   const amount=rewards[wallet.day-1]
   award(amount)
-  $('note').textContent='额外领取成功，复活爱心 +'+amount
+  $('note').textContent='额外领取成功，爱心 +'+amount+'，'+toolsByKey[itemDays[wallet.day-1]]+' +1'
  }finally{videoPending=false}
 }
 function nextLevel(){
