@@ -332,6 +332,40 @@ footer button[data-count="+"]:after{background:#cf5811}
 #daily #week div:last-child{padding-right:5cqw}
 #week div:last-child .dayItem{white-space:nowrap}
 @media(max-height:650px){#daily .harvest{display:none}#daily .row{margin-top:10px}}
+
+/* Seasonal activities */
+#home .brand{margin:5cqw auto 8cqw}
+#home .tiles{margin-top:5cqw}
+.events{display:flex;width:94%;margin:5cqw auto 0;gap:4cqw}
+.events button{flex:1;border:2px solid #fff9cd;border-radius:4cqw;color:white;font-size:4.6cqw;background:linear-gradient(#51d6ed,#128ab8);text-shadow:0 1px 2px #164872;box-shadow:inset 0 -3px #176895,0 3px #70411b,0 5px 8px #43290255;padding:2cqw 0}
+.events #lab{background:linear-gradient(#bf96ff,#8053d0);box-shadow:inset 0 -3px #593599,0 3px #70411b,0 5px 8px #43290255}
+.events small,.strip small{display:block;font-size:3.3cqw;margin-top:.5cqw}
+.season small{font-size:12px;line-height:1.55}
+.strip,.meter,.chests>div,#links{display:flex;align-items:center;gap:4px}
+.strip button,.chests button{margin:0;padding:5px 0;background:#ffdd92;font-size:13px;border-radius:10px;box-shadow:inset 0 -2px #e29a47}
+.strip button{flex:1;min-width:0}
+.strip button.chosen,.chests button:not(:disabled){background:#54932f;color:white;box-shadow:inset 0 -2px #3b721c}
+.strip small{font-size:min(2.7vw,11px);min-height:18px}
+.season button:disabled{background:#eee3ce!important;box-shadow:none!important;color:#896945!important;text-shadow:none;cursor:default}
+.season p{margin:14px 0 2px}
+.meter{gap:12px;margin:20px 0 10px}
+.meter progress{flex:1;width:0;accent-color:#e49016}
+.chests{margin-bottom:10px}
+.chests>div{padding:4px 8px;background:#ffeabb;border-radius:10px;margin-bottom:4px;font-size:clamp(12px,3.5vw,15px)}
+.chests span{flex:1}
+.chests b{color:#ac5708;width:40px;text-align:left}
+.chests button{width:60px;min-height:34px}
+#links{justify-content:center;gap:12px}
+#links:not(:empty){margin:4cqw auto -2cqw}
+#links button,.seal{color:white;background:#164cc5;border:2px solid white;box-shadow:0 2px #143980;font-weight:900}
+#links button{font-size:3.6cqw;padding:1.4cqw 3cqw}
+#links .pair1,.seal.pair1{background:#9c279b;box-shadow:0 2px #551458}
+.seal{position:absolute;pointer-events:none;right:7%;bottom:8%;width:42%;aspect-ratio:1;display:grid;place-items:center;line-height:1;border-radius:40%;font-size:3cqw;z-index:8}
+.cell.mismatch{outline:3px solid #f42b20;outline-offset:-5px}
+.events button,.strip button{display:flex;flex-direction:column;gap:1px;justify-content:center;align-items:center}
+.events small{color:#fffceb;text-shadow:0 1px 2px #303375}
+.strip small{color:inherit}
+.strip .chosen:after{display:none}
 </style>
 <section id="home">
 <nav><button id="person" aria-label="个人信息" onclick="profile()"></button><span id="bank"></span><button id="bag" onclick="bag()" aria-label="我的道具与每日丰收"><svg viewBox="0 0 28 28" width="22" fill="#eb9232" stroke="#82411d" stroke-width="1.6"><rect x="10" y="2" width="8" height="8" rx="3" fill="none"/><rect x="4" y="6" width="20" height="19" rx="6"/><rect x="7" y="15" width="14" height="8" rx="2" fill="#ffd363"/><path d="M8 10h12M14 15v4"/></svg><span id="eventText"></span></button>
@@ -340,6 +374,7 @@ footer button[data-count="+"]:after{background:#cf5811}
 <div class="brand"><h1><img src="logo.webp" alt="灌溉小田"></h1><div>农田数独</div></div>
 <button id="play" onclick="enter(nextLevel())"></button>
 <button id="select" data-icon="menu" onclick="choose()">选择关卡 <span id="score"></span></button>
+<div class="events"><button onclick="weekView()" id="fieldDay"></button><button onclick="lab()" id="lab">配对水闸<small>试玩 · 3 关</small></button></div>
 <div class="tiles">
 <button onclick="calendar();daily.showModal()" id="sign"><strong>七日签到</strong><i class="art a0"></i><span id="signState"></span></button>
 <button onclick="ranking()" id="rank"><strong>排行榜</strong><i class="art a1"></i><span id="rankState"></span></button>
@@ -362,7 +397,7 @@ footer button[data-count="+"]:after{background:#cf5811}
 <i class="art a3" id="chick"></i></header>
 <div id="frame"><div id="grid"></div></div>
 <section id="coach" aria-live="polite"><div class="row"><span id="step"></span><strong id="topic"></strong><button id="skip" onclick="finishGuide()">跳过引导</button></div><div id="instruction"></div></section>
-<div id="msg"></div>
+<div id="links"></div><div id="msg"></div>
 <div id="modes"><span data-icon="water">双击注水</span><span data-icon="cross">点按或拖动标空</span></div>
 <footer><div><button data-icon="undo" onclick="undo()" aria-label="撤销"></button><br>撤销</div><div><button data-icon="reset" onclick="resetBoard()" aria-label="重来"></button><br>重来</div><div><button data-icon="hint" onclick="hint()" aria-label="提示"></button><br>提示</div></footer>
 </main><dialog id="modal"></dialog>
@@ -491,6 +526,178 @@ function settings(){
 function privacy(){
  sheet('数据与隐私','<p>昵称、头像、进度、签到和设置保存在当前浏览器。清除网站数据会移除这些记录。排行榜里的其他玩家是模拟对手。</p><p>意见反馈会打开 GitHub，提交的问题可能公开，请勿填写私人信息。</p><button class="primary" onclick="settings()">返回设置</button>')
 }
+</script><script>const dailyPool=[[["311144306655300655333665233335233335", "000000111100111100111110111110111110"], ["222244223344666344666344100555100555", "000000110000111111111111000000000000"], ["533444533344533111622111601111000111", "011000011100011000000000000000111111"], ["000021000021400222400225400665400633", "000000111101011000011001111001111011"], ["001111555531555533222222422222442662", "000000111100111100000000000000111111"], ["111111111144611444600544300522332222", "000000111111111111100011000011111111"], ["116662116662114400334500334554334444", "000000000001110000000000110110111111"], ["222222444225444665114665111130111330", "000000111110111000001000111100111000"], ["321166321166000666000554000554000004", "000011100011000111000001000001111111"], ["440122440122440152440052466652466633", "110000110000111000111101111101111111"], ["444666444466333000115550115220111220", "111000111111111111000001110001111001"], ["555444550006330366333311333311223333", "000000000000000000111111111111111111"]], [["110555110635100635444635424455224455", "000000001001111101000111101111111111"], ["112066412063443333443333455533445533", "110111011110110000110000111100111100"], ["133355136655400655400655444222444222", "111111110011100011111011111000111000"], ["524330524110551111661111661111661111", "000110110000111111001111001111111111"], ["555222111446111666311660333360333360", "111111000111000111011110000011111111"], ["663333663555645555445500441102411112", "110000110000100000001100111100111110"], ["116644110664000665300665302225322222", "111100110111000111111111110001100000"], ["220000622000611030611334665334665554", "110000011000100010100110110110111110"], ["222255266444664444114444000433000033", "000011011000110000000000111011111111"], ["322222333222003555444111444416444466", "000000000111001111000000111110111100"], ["661122560033566333566633564434544444", "000011000000011000111100111101111111"], ["033324033324033354001155661155661111", "011100011101011111000011000011000000"]], [["6673333667733366777336277703222270342222224211555", "0000000001100011111001111110111111011111111111111"], ["6677000667000046330004430000455000015500001522200", "0011000001000001111110011111100111111111111111111"], ["3334444333445533111553600155667712266666226666222", "0001111000111100000111011111000010011111111111111"], ["7733366773336677133667711166405512240052220000222", "0000000000000011011111100011000010000000001111111"], ["2255371555537155000116660411666444466664446644444", "0000110000011100111110001111000111100001110011111"], ["0003332000356277735667773555774555574455114444111", "0000001111100111110111111000111000011100001111111"], ["4552611455261144577014477000443000033330003333000", "0000011011111100100010011000000000011111111111111"], ["6666444777744477774442222211332221133320003333355", "1111000111100011111110000000000000011101111111100"], ["1115555100055510005773300777333666644466664442226", "0000000100000010000001100000111111100011111111111"], ["4112222441111144001117000056700005600335550000555", "0000000111111111001111000010100001100111111111111"], ["7756622555662244555524450000441003344100334411111", "0000000000000000111100010000000111100111110011111"], ["2444477244777733417773111177011665500115550011555", "1000000100000000001111000011000001100001110011111"]], [["5555553555533344555334411777666177066627706222220", "0000000111100011111001100000000000100000010111111"], ["7777777777700437122243111224111124411166551666665", "0000000000000000011101000110000011111111001111110"], ["0004441604444167544117755411755541173522117332211", "1110000010000010100000011000011100010100111111111"], ["5542666554226677002227770222333022233111223331122", "1100000111001100001110000111000011100000110001111"], ["7711104776000477665547723333772333322223332223333", "0011100001000111111111110000111000011110001111111"], ["0055111765631376663337766333777333372224444444444", "1111000001000001110001111000111000010001111111111"], ["2225006222566677466617446661333331133333313333311", "1110110111100000100000110001000001100000011111111"], ["5556633777063377704447700444172244411222441112224", "1110011000011100011110011111010011111000111111111"], ["7444444714444411444446114444661550032250003555000", "1000000101111100111110111111111000001101110000111"], ["0007222007722200332220053222055114400664440066444", "0000111000011100001111110111111000011000001100111"], ["5550066550007651107771110777224033324444434444433", "0000011001110110010001111000001100001111111111111"], ["1110000111660011166701135570223577423354443335544", "0001111000001100000010000011110111010010001111100"]], [["4433333144333311748553327488032278880660778800007777000077770000", "0000000100000011000000010100111111111111111111111111111111111111"], ["6111883361118333611183336148877764448777444487224440002244400555", "0000111100001111011111111101111110001111000011000000000000000000"], ["8855577788845777888477778800333688002226000122161111111111111111", "0000000000001000000111111111111011110000111111101111111111111111"], ["1100555560005555660085556688885576783344777333442777734427777774", "0000000000000000000011111111111101010000000000001000001111111111"], ["2667777726677777226755512400001144000011440000014300000143888001", "0110000001111111001111100100000011000000111111101011111111111111"], ["5777666357777733555222225550444200004442108844481888884818888888", "0111000001111100111000001111000011110001010000000000000001111111"], ["0000666400004444000444883332278855527788515577881115778811117777", "1111111011111111111111001110000011110000101100000001001111111111"], ["0273333302777733422733334551133345511833668888886668888866888888", "0000000010111100000111110000011100011011000000000001111100111111"], ["1111888388888883668888886622227766222447660524470005244700222447", "0000111011111110001111110000001111000111110011110001111111111111"], ["2222266622222666002286665008866655888866554431164444311144447771", "0000011100000111001111110001111111111111110000010000100000001111"], ["3331188833111888332118882228888820055777660555776666667766446666", "0001100000111111110111110001111100011000000111001111110011001111"], ["3333555533355555333300663333000033333022371122223711188411111144", "0000000000011111000000111111111111111111110011111111100011111100"]], [["8884422088844220668870005588700055581133111111331111113311111133", "0001100000011110110001110000011100001111111111111111111111111111"], ["0088222200088277000882770008557711135554333335543363354436663554", "1100111111100100111001111110001100000000000000000000000010001111"], ["2222228844422888444388884443381844553618445536684555666700007777", "0000000011111000111111111111111111001011110010011111000011110000"], ["2225501122255010333550003335666083557660888777408888884088888844", "0000001111100010111000001110111101000111111000011111110111111111"], ["3366442233664422336642223366422233667222888677558880055581100555", "0011001100110011001111111111111111110111000100001110000010011111"], ["5888888858888888522118884466188346667773446777770447777704477777", "0000000010000000100001110000111100000001111000001110000011111111"], ["6666677766665577668655550888855508822155042221334422233342222333", "0000000011111100110111110000011101100011100001000000011100000111"], ["8884444488844444081114440211144422114466553347763333777633333777", "1110000011111111110001111011111111111111000011110000111100000111"], ["1855886618888866111888264442222033332220333777703333777033337777", "0000000011111100111111011110000100001111111000011111000111111111"], ["7772222277722233227228332222483302444831006663310666555106665551", "0001111100011100111110111111001101111010000001110111000111111111"], ["8800055560000355600003536600033322277713222777112244111144441111", "0000000000000011100000101111100000011100000111001100000011111111"], ["1112222211122244117222446675524408555554088555340833353408333334", "0001111100011100110111001110010000000001000000011011101110111111"]], [["111111111111331111666333111666733111477739991477788922447888222555555220555555520", "000000000000000000111000000111000000011110001011100011001000111000000111111111111"], ["888200033881220033811220033411449977444444477644444477644544774644544474644544444", "000000000001000011011000011111111100111111100011111100011011001011011101011111111"], ["333333144333331144333111144666611144666822111666822299567722299577770009577770009", "000000000000000000111111100000011100111100111111100000010000011100000001111111111"], ["444995555244955553222955533229993333289999667888911167888111117888811000888810000", "000000000011000001000000011110001111111111000111100010111111111111111000111111111"], ["111183333111887733111888733111188888991155888921100688922100666222200444222200044", "000001111111001111111000111111100000111100000111100000111100111111100000111100011"], ["222444430222244330999333300999333000999665000899665500887677700887777777111777777", "111000000111100001000000011000111111111000111011111111000100011110000000111111111"], ["666611222666611222666117777666617777648659770448859000448850000488850000333855000", "111100000111111111111110000111110000100100001000000111001101111011101111111100111"], ["999988885999998855000999855000429885000422775000426777111666777111666637111111633", "000000001000000011000000011000100001111100001111111000000111111000111101111111100"], ["333699900366699000555699000881997000811147000111147000114442000144442000144444000", "000000000100000000111111000000110000011100000111100000110001111100001111100000111"], ["200085555288885477222884477228899777222669977266699973111199333111193333111111133", "000000000011111011000111111111100111111000011111100010000000111000011111111111111"], ["000000999000006699008066669888886639888888333822844555222444111227414111227711111", "111111000111110000110100000000001111000000111000000111111000000110101000110000000"], ["221110000226660000226666000336666600998866665778866665788885555488855555444455555", "001110000000001111110000111110000011110011110110011110100000000111100000111100000"]]];const prototypes=[["8699BB2655BBC5555BCC7441CC7011CCDDA3", "000000111100111111110110110011111101", [[15, 29]]], ["DDD1CCDDD1CC77755977B44866B22066333A", "111011111111000000110000000110110000", [[25, 35]]], ["336000C530000C555007C1ADDE771ADEEBB849FBBB8FFF22B", "0001110001111111111010111000011110000000001000110", [[41, 45], [13, 29]]]];</script><script>let special=null
+const isGate=()=>special?.kind==='gate'
+const weekNames='一二三四五六日'
+const prizes=[
+ [3,{undo:1},'撤销 ×1'],[7,{reset:1,hearts:1},'重来 ×1 · 爱心 ×1'],
+ [12,{hint:1,undo:1},'提示 ×1 · 撤销 ×1'],[18,{hint:2,hearts:2},'提示 ×2 · 爱心 ×2'],
+ [21,{},'金稻穗纪念章']
+]
+function weekInfo(){
+ readWallet()
+ const d=new Date(),today=(d.getDay()+6)%7
+ const id=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-today)/86400000-4)/7
+ if(wallet.fields?.id!==id)wallet.fields={id,scores:Array(7).fill(0),runs:{},claims:{},opened:{}}
+ const w=wallet.fields
+ return {w,today,total:w.scores.reduce((a,b)=>a+b,0)}
+}
+const unlocked=()=>done.length||saved.guiding===false
+function eventHome(){
+ const {w,today,total}=weekInfo()
+ $('fieldDay').dataset.day=localDay()
+ $('fieldDay').innerHTML='每日一田<small>'+(!unlocked()?'引导后开放':prizes.some(([s])=>s<=total&&!w.claims[s])?'★ 周奖励可领':w.scores[today]?'今日 '+w.scores[today]+' 星 · 本周 '+total+' 星':'周'+weekNames[today]+' · '+(6+Math.floor(today/2))+' × '+(6+Math.floor(today/2)))+'</small>'
+}
+function weekView(i){
+ if(!unlocked())return popup('每日一田','先跟着手指完成新手引导，再来挑战每天的新田。','<button onclick="enter(nextLevel())">进入引导</button>')
+ const {w,today,total}=weekInfo()
+ i=i??today
+ const locked=i<today&&!w.opened[i]&&!w.scores[i],blocked=locked&&w.pass===localDay()
+ const days=w.scores.map((v,j)=>`<button class="${i===j?'chosen':''}" onclick="weekView(${j})" ${j>today?'disabled':''}>周${weekNames[j]}<small>${v?'★'.repeat(v):j>today?'—':w.runs[j]&&(j===today||w.opened[j]||v)?'继续':j===today?'今日':w.opened[j]?'已开':'补做'}</small></button>`).join('')
+ const gifts=prizes.map(([s,_,name])=>{
+  const c=w.claims[s],off=s>total||c===2
+  return `<div><b>★ ${s}</b><span>${name}</span><button ${off?'disabled':''} onclick="chest(${s},${c||0},${w.id})">${s>total?'差 '+(s-total)+' 星':c===2?'已领':c?'▶ 再领':'领取'}</button></div>`
+ }).join('')
+ const size=Math.sqrt(dailyPool[i][0][0].length)
+ sheet('每日一田',`<div class="strip">${days}</div>
+ <p>周${weekNames[i]} · ${size} × ${size}　最佳 ${w.scores[i]} / 3 星</p>
+ <small>通关、零误灌、未看提示各得一星，重玩取最高分</small>
+ <button class="primary" ${blocked?'disabled':''} onclick="openField(${i},${w.id})">${blocked?'今日补做已用完':locked?'▶ 看视频补做':w.runs[i]?'继续灌溉':w.scores[i]?'再试一次':'开始灌溉'}</button>
+ <div class="meter">本周 ★ ${total} / 21 <progress max="21" value="${total}"></progress></div>
+ <div class="chests">${gifts}</div><small>每天零点更新，可看模拟视频补做本周一天。<br>周一重置，记得领奖！已收藏金稻穗 × ${wallet.ears||0}</small>`,'season')
+ modal.dataset.date=localDay()
+}
+async function watchEvent(slot){
+ if(videoPending)return false
+ videoPending=true
+ try{return await simulateRewardedVideo(slot)}finally{videoPending=false}
+}
+async function chest(s,c,id){
+ const prize=prizes.find(p=>p[0]===s)
+ if(!prize||c>=2||c&&s===21)return
+ if(c&&!await watchEvent('week_repeat_'+s))return
+ const {w,total}=weekInfo()
+ if(w.id!==id||total<s||(w.claims[s]||0)!==c)return weekView()
+ for(const [key,count] of Object.entries(prize[1]))wallet[key]=(wallet[key]||0)+count
+ if(s===21)wallet.ears=(wallet.ears||0)+1
+ w.claims[s]=s===21?2:c+1
+ saveWallet();calendar();weekView();feedback(880)
+}
+async function openField(i,id){
+ const {w,today}=weekInfo()
+ if(id!==w.id||i>today)return weekView()
+ if(i<today&&!w.opened[i]&&!w.scores[i]){
+  const day=localDay()
+  if(w.pass===day||!await watchEvent('week_catchup'))return
+  const current=weekInfo().w
+  if(day!==localDay()||current.pass===day)return weekView()
+  current.pass=day;current.opened[i]=true;saveWallet()
+ }
+ playDay(i)
+}
+function playDay(i,fresh=false){
+ const {w,today}=weekInfo()
+ if(!unlocked()||i>today||i<today&&!w.opened[i]&&!w.scores[i])return weekView()
+ const run=!fresh&&w.runs[i]||{hints:0}
+ start(0,!!run.state,false,{i,run,day:localDay(),key:'day'+w.id+'-'+i,puzzle:dailyPool[i][w.id%dailyPool[i].length]})
+}
+function expired(){
+ if(!special?.day||special.day===localDay())return false
+ home();weekView();return true
+}
+function saveRun(){
+ if(!special?.day||special.won||expired())return
+ const {w}=weekInfo()
+ w.runs[special.i]={...special.run,state:state.slice(),misses:[...misses]}
+ saveWallet()
+}
+function dailyLost(){
+ if(expired())return
+ readWallet()
+ popup('这次机会用完啦','可以免费重试，保留本日最高星数。',(!special.run.revived?'<button onclick="videoLife()">▶ 看视频续 1 次</button>':'')+(wallet.hearts?'<button onclick="revive()">爱心复活</button>':'')+'<button onclick="playDay(special.i,true)">免费重试</button><button onclick="home()">首页</button>')
+}
+async function videoLife(){
+ const game=special
+ if(game.run.revived||!await watchEvent('day_revive')||special!==game||expired())return
+ game.run.revived=true;misses.delete([...misses].at(-1));modal.close();draw(state)
+}
+function eventDraw(win,delay,over){
+ if(expired())return
+ if(isGate())gateDraw(over)
+ else if(!over)$('msg').textContent='★ 通关　'+(special.run.error?'☆':'★')+' 零误灌　'+(special.run.hints?'☆':'★')+' 不看提示'
+ if(!win)return saveRun()
+ if(special.won)return
+ special.won=true
+ feedback(990)
+ const {run,i}=special
+ if(isGate()){
+  const seconds=Math.round((performance.now()-run.time)/1000)
+  winTimer=setTimeout(()=>popup('水闸配对成功',`用时 ${seconds} 秒 · 误灌 ${run.errors} 次 · 提示 ${run.hints} 次<p>你能说出哪一格是靠另一端推出来的吗？</p>`,(i<2?'<button onclick="startGate(special.i+1)">下一块试验田</button>':'')+'<button onclick="home();lab()">返回试验田</button>'),delay)
+  return
+ }
+ const {w}=weekInfo(),stars=1+Number(!run.error)+Number(!run.hints)
+ w.scores[i]=Math.max(w.scores[i],stars)
+ delete w.runs[i]
+ wallet.harvest=localDay();saveWallet();calendar()
+ winTimer=setTimeout(()=>popup('收获 '+stars+' 颗星','周'+weekNames[i]+'最佳 '+w.scores[i]+' 星。'+(run.error?'下次试试零误灌。':'')+(run.hints?'不看提示还能加星。':''),'<button onclick="home();weekView()">本周奖励</button>'+(wallet.collected!==localDay()?'<button onclick="home();bag()">每日丰收</button>':'')),delay)
+}
+function eventRoute(){
+ if(['#today','#gates'].includes(location.hash))home()
+ if(location.hash==='#gates')lab()
+ if(location.hash==='#today')weekView()
+}
+setInterval(()=>{
+ if(modal.open&&modal.classList.contains('season')&&Number(modal.dataset.date)!==localDay())weekView()
+ if(!$('home').hidden&&Number($('fieldDay').dataset.day)!==localDay())eventHome()
+},15000)
+const gateNames=['蓝闸相连','高低错落','双闸交叉']
+function lab(){
+ sheet('水闸试验田','<p>同图案的两格必须都有水，或都没水。<br>双击注水，点按标空，两端要分别操作。</p>'+gateNames.map((label,i)=>`<button class="primary" onclick="startGate(${i})">0${i+1}　${label}　${i===2?'7 × 7':'6 × 6'}</button>`).join('')+'<p>独立试玩 · 不扣爱心和道具 · 不影响主线</p>')
+}
+function startGate(i){
+ start(0,false,false,{i,kind:'gate',puzzle:prototypes[i],run:{errors:0,hints:0,time:performance.now()}})
+}
+function gateHelp(){
+ popup('配对水闸','<p>双击注水，点按标空。每对闸格要同湿或同干，两块田的水面高度可以不同。</p><p>先用行列数字确定一端，再手动填写另一端。点棋盘下的图案可定位两端。红框表示两端矛盾。</p>','<button onclick="home();lab()">切换试验田</button>')
+}
+const symbol=k=>k?'◆':'●'
+function locate(k){
+ for(const i of special.puzzle[2][k])$('c'+i).animate([{outline:'4px solid white',outlineOffset:'-5px'},{outline:'4px solid #ed532a',outlineOffset:'-5px'}],{duration:400,iterations:4,direction:'alternate'})
+}
+function gateDraw(over){
+ $('lives').textContent='免费试玩 · 不扣道具'
+ let note='',conflict=false
+ $('links').innerHTML=special.puzzle[2].map(([a,b],k)=>{
+  const x=state[a],y=state[b],bad=x&&y&&x!==y
+  conflict||=!!bad
+  if(!note&&!!x!==!!y)note=symbol(k)+' 另一端也要'+((x||y)===1?'注水':'标空')+'，点图案找位置'
+  for(const i of [a,b]){
+   const cell=$('c'+i)
+   if(!cell.querySelector('.seal'))cell.insertAdjacentHTML('beforeend',`<span class="seal pair${k}">${symbol(k)}</span>`)
+   cell.classList.toggle('mismatch',!!bad)
+   cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' 水闸'+(k+1))
+  }
+  return `<button class="pair${k}" onclick="locate(${k})">${symbol(k)} ${bad?'冲突':x&&y?'配对成功':x||y?'找另一端':'定位水闸'}</button>`
+ }).join('')
+ if(conflict)$('msg').textContent='两端一湿一干，点叉号擦除后再判断'
+ else if(!over)$('msg').textContent=note||(!special.i&&!state.includes(1)?'第 3 行要灌满，双击蓝色圆点，再看另一端':'相同图案的两格必须同湿或同干')
+}
+function gateError(i){
+ special.run.errors++
+ const k=special.puzzle[2].findIndex(pair=>pair.includes(i))
+ if(k>=0)locate(k)
+ $('msg').textContent=k>=0?'这里不能灌水，看看配对的另一端':'此格应为空，试试对照行列数字'
+ $('c'+i).animate([{background:'#ff8277'},{}],800)
+}
+function pairedHint(){
+ for(const pair of special.puzzle[2])for(const i of pair){
+  const j=pair.find(x=>x!==i)
+  if(!state[i]&&state[j]){
+   suggest(i,state[j],spot(j)+'已经'+(state[j]===1?'有水':'标空')+'，配对的另一端必须相同')
+   return true
+  }
+ }
+}
 </script><script>const $=id=>document.getElementById(id),grid=$('grid'),modal=$('modal')
 const icons={
  house:'M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9',
@@ -613,18 +820,22 @@ function lessonMove(ids,t){
  draw(prev,valid[0])
 }
 
-function start(k,resume=false,replay=false){
+function start(k,resume=false,replay=false,extra=null){
+ special=extra
+ $('links').replaceChildren()
+ stockUI()
  practice=replay
- replaying=!practice&&done.includes(k)
+ replaying=!special&&!practice&&done.includes(k)
  guiding=replay||k===0&&!done.length&&(!saved.state&&saved.guiding===undefined||resume&&saved.guiding===true)
- guiding=Boolean(guiding)
+ guiding=!special&&Boolean(guiding)
  $("home").hidden=true;$("game").hidden=false
  clearTimeout(winTimer);cancelTap();modal.close();level=k
- const puzzle=guiding?intro:levels[k]
+ const puzzle=special?.puzzle||(guiding?intro:levels[k])
  g=puzzle[0];answer=Array.from(puzzle[1],Number);n=Math.sqrt(g.length)
- resume=resume&&saved.state?.length===g.length
- state=resume&&saved.state?.slice()||answer.map(()=>0);historyStack=[]
- misses=new Set(resume&&saved.state?saved.misses:[])
+ const snapshot=special?special.run:saved
+ resume=resume&&snapshot.state?.length===g.length
+ state=resume&&snapshot.state?.slice()||answer.map(()=>0);historyStack=[]
+ misses=new Set(resume&&snapshot.state?snapshot.misses:[])
  // Discard invalid water left by versions without mistake checking.
  state.forEach((v,i)=>{if(v===1&&!answer[i])state[i]=0})
  lines=Array.from({length:2*n},(_,j)=>answer.map((_,i)=>i).filter(i=>j<n?row(i)==j:i%n==j-n))
@@ -632,6 +843,10 @@ function start(k,resume=false,replay=false){
  $('title').textContent='第 '+String(k+1).padStart(2,'0')+' 关'
  $('sub').textContent=(replaying?'重玩 · ':'')+['入门','轻松','进阶','挑战','困难','大师'][Math.floor(k/5)]+'　·　'+n+' × '+n
  if(guiding){$('title').textContent='新手农田';$('sub').textContent='操作练习　·　6 × 6'}
+ if(special){
+  $('title').textContent=isGate()?'配对水闸':'每日一田'
+  $('sub').textContent=(isGate()?'试玩 '+(special.i+1)+' / 3':'周'+weekNames[special.i])+' · '+n+' × '+n
+ }
  grid.style.gridTemplateColumns=grid.style.gridTemplateRows='9% repeat('+n+',1fr)'
  grid.style.fontSize=Math.min(5.6,34/n)+'cqw'
  grid.innerHTML='<span></span>'
@@ -647,6 +862,7 @@ function start(k,resume=false,replay=false){
  if(misses.size>=3)lost()
 }
 function lost(){
+ if(special)return dailyLost()
  const bonus=wallet.hearts?'<button onclick="revive()">用 1 颗爱心复活</button>':''
  popup('本关机会已用完','已存爱心 '+wallet.hearts+' 颗。复活可保留棋盘并恢复一次机会。',bonus+'<button onclick="start(level)">免费重新挑战</button><button onclick="home()">首页</button>')
 }
@@ -701,6 +917,7 @@ function draw(prev=[],source=-1){
   }else storeGame(false)
   return
  }
+ if(special){coach();return eventDraw(win,delay,over)}
  if(win&&misses.size<3){
  readWallet()
  wallet.harvest=localDay();saveWallet();stockUI()
@@ -723,11 +940,14 @@ function setLayer(a,i,t,erase=false){
  })
 }
 function commit(ids,t,force=false){
+ if(special?.won||expired())return
  feedback(t===1&&!answer[ids[0]]&&!guiding?180:t===1?670:440)
  if(guiding)return lesson&&lessonMove(ids,t)
  if(misses.size>=3)return lost()
  const target=ids[0]
  if(t===1&&!answer[target]){
+  if(isGate())return gateError(target)
+  if(special)special.run.error=true
   if(misses.has(target)){$('msg').textContent='红叉处不能注水，本次不扣机会';return}
   misses.add(target)
   draw(state)
@@ -795,8 +1015,8 @@ function stockUI(){
  $('bag').classList.toggle('ready',ready)
  for(const [id,label] of Object.entries(toolsByKey)){
   const btn=document.querySelector('footer [data-icon="'+id+'"]')
-  btn.dataset.count=wallet[id]||'+'
-  btn.title=label+'剩余 '+wallet[id]+' 次'
+  btn.dataset.count=isGate()?"∞":wallet[id]||'+'
+  btn.title=isGate()?"试玩免费":label+'剩余 '+wallet[id]+' 次'
  }
 }
 function toolIcon(id){
@@ -832,12 +1052,14 @@ async function refill(id){
  }finally{videoPending=false}
 }
 function spend(id){
+ if(isGate())return true
  readWallet()
  if(!wallet[id]){offer(id);return false}
  wallet[id]--;saveWallet();stockUI()
  return true
 }
 function playable(){
+ if(expired()||special?.won)return false
  if(guiding)return false
  if(misses.size>=3){lost();return false}
  if(state.every((v,i)=>(v===1)===!!answer[i])){draw(state);return false}
@@ -854,17 +1076,18 @@ function resetBoard(){
  if(!playable())return
  if(!state.some(Boolean)){$('msg').textContent='棋盘还未落子，未消耗道具';return}
  readWallet()
+ if(isGate())return startGate(special.i)
  if(!wallet.reset)return offer('reset')
  popup('重来一次？','清空本局棋盘并恢复 3 次机会。剩余 '+wallet.reset+' 次。','<button onclick="restartWithItem()">消耗 1 次重来</button>')
 }
 function restartWithItem(){
- if(playable()&&state.some(Boolean)&&spend('reset'))start(level)
+ if(playable()&&state.some(Boolean)&&spend('reset'))special?playDay(special.i,true):start(level)
 }
 function hint(){
  if(!playable())return
  readWallet()
- const key=level+'-'+state.join('')
- if(wallet.hintBoard===key)return findHint()
+ const key=(special?.key??level)+'-'+state.join('')
+ if(isGate()||wallet.hintBoard===key)return findHint()
  if(!wallet.hint)return offer('hint')
  popup('查看提示？','查看解题思路消耗 1 次，是否落子由你决定。剩余 '+wallet.hint+' 次。','<button onclick="findHint()">消耗 1 次查看</button>')
 }
@@ -881,10 +1104,12 @@ function conflict(a){
 function prove(a){
  const direct=conflict(a)
  if(direct)return direct
- let fields=[...new Set(g)].map(id=>{
+ const names=[...new Set(g)]
+ let fields=names.map(id=>{
   const ids=a.map((_,i)=>i).filter(i=>g[i]===id)
-  return [...new Set([...ids.map(row),n])].filter(h=>ids.every(i=>!a[i]||((row(i)>=h)===(a[i]===1)))).map(h=>lines.map(l=>l.filter(i=>g[i]===id&&row(i)>=h).length))
+  return [...new Set([...ids.map(row),n])].filter(h=>ids.every(i=>!a[i]||((row(i)>=h)===(a[i]===1)))).map(h=>[...lines.map(l=>l.filter(i=>g[i]===id&&row(i)>=h).length),h])
  })
+ if(fields.some(o=>!o.length))return "同一块田的水位不齐"
  function search(d){
   while(true){
    const min=goals.map((_,j)=>d.reduce((s,o)=>s+o.at(-1)[j],0))
@@ -899,22 +1124,30 @@ function prove(a){
      d[k]=keep
     }
    }
+   if(isGate())for(const pair of special.puzzle[2])for(const i of pair){
+    const j=pair.find(x=>x!==i),k=names.indexOf(g[i]),other=d[names.indexOf(g[j])]
+    const keep=d[k].filter(a=>other.some(b=>(row(i)>=a.at(-1))===(row(j)>=b.at(-1))))
+    if(!keep.length)return '配对水闸会一湿一干'
+    if(keep.length!==d[k].length)changed=true
+    d[k]=keep
+   }
    if(!changed)break
   }
   const k=d.findIndex(o=>o.length>1)
   if(k<0)return ''
   for(const v of d[k])if(!search(d.map((o,i)=>i===k?[v]:o)))return ''
-  return '逐一尝试剩下的田块水位后，每种组合都会违反行列计数'
+  return '逐一尝试剩下的田块水位后，每种组合都无法满足全部条件'
  }
  return search(fields)
 }
 let suggestion
 function suggest(i,t,reason){
- const key=level+'-'+state.join('')
- if(wallet.hintBoard!==key){
+ const key=(special?.key??level)+'-'+state.join('')
+ if(!isGate()&&wallet.hintBoard!==key){
   if(!spend('hint'))return
   wallet.hintBoard=key;saveWallet()
  }
+ if(special){special.run.hints++;saveRun()}
  suggestion={i,t}
  const below=state.some((_,j)=>g[j]===g[i]&&row(j)>row(i))
  const effect=t===1?'同田这一层及下方都要有水。':below?'同田这一层及上方都不能有水，本次只标这一格。':'田底无水，整块田都应为空，本次只标这一格。'
@@ -933,6 +1166,7 @@ function findHint(){
   const a=answer.map(()=>0);setLayer(a,wrong,state[wrong])
   return suggest(wrong,answer[wrong]?1:2,'保留这里的'+(state[wrong]===1?'水':'空格')+'，按同田等水位推算，'+prove(a))
  }
+ if(isGate()&&pairedHint())return
  for(let j=0;j<lines.length;j++){
   const l=lines[j],left=goals[j]-sum(state,l),free=l.filter(i=>!state[i])
   if(free.length&&(!left||left===free.length))return suggest(free[0],left?1:2,lineName(j)+'目标为 '+goals[j]+'，已有 '+sum(state,l)+' 格水，'+(left?'还差 '+left+' 格，正好等于未定格数':'剩下的格子都不能灌水'))
@@ -960,7 +1194,7 @@ function choose(){
  const note=done.length?'点击已通关的关卡重玩，当前挑战进度会保留。':'通关后，就能在这里重玩。'
  popup('选择关卡','<div class="pick">'+buttons+'</div><div class="caption">'+note+'</div>')
 }
-function help(){popup('农田灌溉','<p>左侧和上方的数字分别表示每行、每列需要灌水的格数。先找 0 或需要全部灌满的行列。</p><p>粗田埂内是同一块田。双击选定高度，水从金色入水口流入，同层及下方一起灌水。再次双击可降低水位。点按只标一格，拖动只标经过的干格，从叉号起拖可擦除。</p><p>每关有三次机会。注水位置错误会留下红叉，重复点同一红叉不再扣机会。标空不扣机会。重来会清空本局并恢复机会。</p><p>田口和田底可能跨列。若田底所在列已经灌够，整块田都不能注水。数字全绿即可过关。</p>',$('game').hidden?'<button onclick="start(0,false,true)">练习新手引导</button>':'')}
+function help(){if(isGate())return gateHelp();popup('农田灌溉','<p>左侧和上方的数字分别表示每行、每列需要灌水的格数。先找 0 或需要全部灌满的行列。</p><p>粗田埂内是同一块田。双击选定高度，水从金色入水口流入，同层及下方一起灌水。再次双击可降低水位。点按只标一格，拖动只标经过的干格，从叉号起拖可擦除。</p><p>每关有三次机会。注水位置错误会留下红叉，重复点同一红叉不再扣机会。标空不扣机会。重来会清空本局并恢复机会。</p><p>田口和田底可能跨列。若田底所在列已经灌够，整块田都不能注水。数字全绿即可过关。</p>',$('game').hidden?'<button onclick="start(0,false,true)">练习新手引导</button>':'')}
 
 
 // Round each turn inside its cell, then sample the channel by distance.
@@ -1142,7 +1376,7 @@ function heartIcon(){
  return '<svg viewBox="0 0 60 56" aria-hidden="true"><path fill="url(#ruby)" stroke="#ba3120" stroke-width="2" d="M30 52C20 46 3 34 3 19C3 3 21-2 30 11C39-2 57 3 57 19C57 34 40 46 30 52Z"/><path d="M10 18Q11 10 19 10" stroke="#fff7df" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'
 }
 function calendar(){
- readWallet();stockUI()
+ readWallet();stockUI();eventHome()
  const date=localDay(),claimed=wallet.last>=date,bonus=wallet.last===date&&wallet.bonusDate!==date
  const day=wallet.day===7&&!claimed?0:wallet.day
  $('bank').innerHTML='<b>♥</b> '+wallet.hearts
@@ -1216,6 +1450,7 @@ function nextLevel(){
 }
 function enter(i){start(i,i===saved.level&&!!saved.state)}
 function home(){
+ special=null
  guiding=false;practice=false;lesson=null
  clearTimeout(winTimer);cancelTap();modal.close()
  $('game').hidden=true;$('home').hidden=false
@@ -1236,4 +1471,6 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#practice')openPra
 window.addEventListener('storage',calendar)
 window.addEventListener('focus',calendar)
 setInterval(()=>{if(!$('home').hidden&&wallet.last!==localDay())calendar()},30000)
+
+eventRoute();window.addEventListener("hashchange",eventRoute)
 </script></html>
