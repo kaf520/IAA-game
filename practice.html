@@ -274,6 +274,42 @@ main{width:min(94vw,51svh,500px)}
 @media(max-height:690px){main{width:min(94vw,50svh);padding:4px 0}}
 @media(min-aspect-ratio:4/5){body:before{background-size:cover;background-position:50% 43%}}
 #game .teaching #lives{line-height:1.5}
+
+/* Seven-day harvest */
+#daily{width:min(93vw,65svh,440px);padding-bottom:18px}
+#daily h2{margin-bottom:0;padding:13px 0}
+.harvest{margin:0 -18px 3cqw;background:linear-gradient(90deg,#14512ddd,#28622d6b 66%,transparent),url(valley.webp) center 54%/cover;text-align:left;padding:4cqw 5cqw;color:white;text-shadow:0 2px 3px #183c0a;position:relative;overflow:hidden}
+.harvest i{position:absolute;right:4cqw;bottom:-2cqw;width:27cqw;transform:rotate(7deg)}
+.harvest strong,.harvest span{display:block}
+.harvest strong{font-size:7cqw;color:#fff6ae;letter-spacing:.4cqw}
+.harvest span{font-size:4cqw;margin-top:1cqw}
+#stock{font-size:4.6cqw;transform-origin:left}
+#daily #count{font-size:4cqw;color:#925c2e}
+#daily #week{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2cqw;margin:3.6cqw 0 5cqw}
+#daily #week div{padding:0 0 1.7cqw;display:grid;place-items:center;position:relative;overflow:hidden;color:#89481d;border:1px solid #ecc083;box-shadow:0 2px #e4b068;background:linear-gradient(#fffbed,#ffe6ac);border-radius:3.4cqw;font-size:4.1cqw}
+#week strong{width:100%;background:#ffd58b88;line-height:7cqw}
+.hearts{display:flex;align-items:center;justify-content:center;height:13.5cqw;filter:drop-shadow(0 2px 1px #a45e3044)}
+.hearts svg{width:11cqw}
+.hearts svg+svg{margin-left:-4cqw;transform:rotate(15deg) translateY(1cqw)}
+.hearts svg:has(+svg){transform:rotate(-14deg) translateY(-.5cqw)}
+.amount{background:#fff9dfcf;border-radius:4cqw;min-width:17cqw;line-height:5.4cqw}
+#daily #week div:last-child{grid-column:1/-1;display:flex;justify-content:space-evenly;padding:1.5cqw;background:radial-gradient(ellipse at 60% 50%,#fffad1,#ffd565 62%,#ffb43d)}
+#week div:last-child strong{width:auto;background:none;font-size:4.5cqw}
+#week div:last-child svg:nth-child(2){transform:scale(1.2) translateY(-.8cqw);z-index:1}
+#daily #week div.today{outline:2.5px solid #f79212;outline-offset:-2px;background:radial-gradient(#fff7ac,#ffce40)}
+#daily #week div.taken{background:#dcf2b9;color:#447522;border-color:#92c85c;box-shadow:0 2px #90b85d;outline:none}
+#week .taken strong{background:#b5e383}
+.taken .hearts{opacity:.48}
+#week em{position:absolute;right:1cqw;bottom:1cqw;background:#37b344;color:white;border:2px solid #fff;border-radius:50%;font:900 4.6cqw/6cqw system-ui;width:7cqw;box-shadow:0 2px #37762055}
+#daily #claim{height:14cqw;width:94%;font-size:5.2cqw;gap:2cqw}
+#daily #claim.extra{background:linear-gradient(#ffeb8f,#ffc02b 48%,#ffa010 52%,#ff890b);border-color:#fff1a9;box-shadow:0 0 0 2px #bd660c,0 5px #ae500a,inset 0 2px #fff6cf;color:white;text-shadow:0 2px #a7530d}
+.extra svg{filter:drop-shadow(0 2px #a7530d)}
+#daily #note{font-size:3.9cqw;color:#875328;margin-top:4cqw}
+#videoSlot{width:min(84vw,352px)}
+#videoSlot i{width:88px;margin:12px auto;animation:bob 1s infinite alternate}
+@keyframes bob{to{transform:translateY(-7px)}}
+#videoSlot progress{display:block;margin:14px auto;width:90%;accent-color:#70ae1d}
+#videoSlot p{text-align:center;font-size:14px}
 </style>
 <section id="home">
 <nav><button id="person" aria-label="个人信息" onclick="profile()"></button><span id="bank"></span>
@@ -283,18 +319,21 @@ main{width:min(94vw,51svh,500px)}
 <button id="play" onclick="enter(nextLevel())"></button>
 <button id="select" data-icon="menu" onclick="choose()">选择关卡 <span id="score"></span></button>
 <div class="tiles">
-<button onclick="daily.showModal()" id="sign"><strong>七日签到</strong><i class="art a0"></i><span id="signState"></span></button>
+<button onclick="calendar();daily.showModal()" id="sign"><strong>七日签到</strong><i class="art a0"></i><span id="signState"></span></button>
 <button onclick="ranking()" id="rank"><strong>排行榜</strong><i class="art a1"></i><span id="rankState"></span></button>
 </div>
 </section>
 <dialog id="daily"><h2>七日签到<button class="close" aria-label="关闭" onclick="daily.close()">×</button></h2>
 <div class="daily">
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ruby" x2="0.3" y2="1"><stop stop-color="#ffa18c"/><stop offset=".36" stop-color="#ff5848"/><stop offset=".7" stop-color="#ff3225"/><stop offset="1" stop-color="#dd1612"/></linearGradient></defs></svg>
+<div class="harvest"><i class="art a3"></i><strong>七日丰收季</strong><span>第 7 天领 3 颗复活爱心</span></div>
 <div class="row"><strong id="stock"></strong><span id="count"></span></div>
 <div id="week"></div>
 <button id="claim" onclick="claim()"></button>
-<div id="note">每天签到领爱心，机会用完时可复活</div>
+<div id="note" role="status">每天签到领爱心，机会用完时可复活</div>
 </div>
 </dialog>
+<dialog id="videoSlot" aria-label="模拟激励视频"><h2>模拟激励视频</h2><i class="art a2"></i><strong>还剩 <span id="seconds">3</span> 秒</strong><progress id="elapsed" max="30" value="0"></progress><p>仅演示领取流程，未接入广告。</p><button onclick="document.getElementById('videoSlot').close('cancel')">提前关闭，不领取</button></dialog>
 <main id="game" hidden>
 <nav><button data-icon="house" aria-label="返回首页" onclick="home()"></button><strong>灌溉小田</strong><button data-icon="help" aria-label="玩法" onclick="help()"></button></nav>
 <header><div><h1 id="title"></h1><small id="sub"></small><div id="lives" aria-live="polite"></div></div>
@@ -988,29 +1027,76 @@ function localDay(){
  const d=new Date()
  return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()
 }
+const camera='<svg viewBox="0 0 32 24" aria-hidden="true" width="28" height="23"><rect x="1" y="2" width="22" height="20" rx="5" fill="white"/><path d="M22 9L31 4V20L22 15Z" fill="white"/><path fill="#ac5713" d="M9 6L18 12L9 18Z"/></svg>'
+function heartIcon(){
+ return '<svg viewBox="0 0 60 56" aria-hidden="true"><path fill="url(#ruby)" stroke="#ba3120" stroke-width="2" d="M30 52C20 46 3 34 3 19C3 3 21-2 30 11C39-2 57 3 57 19C57 34 40 46 30 52Z"/><path d="M10 18Q11 10 19 10" stroke="#fff7df" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'
+}
 function calendar(){
  readWallet()
- const claimed=wallet.last>=localDay()
+ const date=localDay(),claimed=wallet.last>=date,bonus=wallet.last===date&&wallet.bonusDate!==date
  const day=wallet.day===7&&!claimed?0:wallet.day
  $('bank').innerHTML='<b>♥</b> '+wallet.hearts
  $('stock').textContent='复活爱心 × '+wallet.hearts
- $('signState').textContent=claimed?'今日已领 ✓':'领取爱心 × '+rewards[day]
+ $('signState').textContent=bonus?'可再领 × '+rewards[day-1]:claimed?'今日已领 ✓':'领取爱心 × '+rewards[day]
  $('count').textContent='本轮已签 '+day+' / 7 天'
  $('week').innerHTML=rewards.map((r,i)=>{
-  const taken=i<day
-  return '<div class="'+(taken?'taken':i===day&&!claimed?'today':'')+'">第'+(i+1)+'天<b>'+(taken?'✓':'♥')+'</b>'+(taken?'已领':'×'+r)+'</div>'
+  const taken=i<day,today=i===(claimed?day-1:day)
+  return `<div class="${taken?'taken':''} ${today?'today':''}"><strong>第 ${i+1} 天${i===6?' · 丰收礼包':''}</strong><span class="hearts">${heartIcon().repeat(r)}</span><span class="amount">× ${r}</span>${taken?'<em aria-label="已领">✓</em>':''}</div>`
  }).join('')
- $('claim').disabled=claimed
- $('claim').textContent=claimed?'今日已签到，明天再来':'立即签到  +'+rewards[day]+' ♥'
+ const button=$('claim')
+ button.disabled=claimed&&!bonus
+ button.classList.toggle('extra',bonus)
+ button.innerHTML=bonus?camera+'看视频再领一次':claimed?'今日已领完，明天再来':'立即签到　+'+rewards[day]+' ♥'
+ $('note').textContent=bonus?'已签到 · 再领 '+rewards[day-1]+' 颗爱心（模拟视频）':claimed?'爱心已存入，挑战失败时可用来复活':'每天免费签到，漏签不清零'
 }
-function claim(){
+function award(amount){
+ wallet.hearts+=amount
+ saveWallet();calendar()
+ $('stock').animate([{transform:'scale(1)'},{transform:'scale(1.14)',color:'#e54324'},{transform:'scale(1)'}],520)
+ feedback(880)
+}
+// Replace this adapter with a rewarded SDK callback when a provider is selected.
+function simulateRewardedVideo(placement){
+ return new Promise(resolve=>{
+  const video=$('videoSlot')
+  video.dataset.placement=placement
+  let ticks=0
+  video.onclose=()=>{clearInterval(timer);resolve(video.returnValue==='completed')}
+  video.returnValue=''
+  $('seconds').textContent='3'
+  $('elapsed').value=0
+  video.showModal()
+  const timer=setInterval(()=>{
+   if(!video.open||document.hidden)return
+   $('elapsed').value=++ticks
+   $('seconds').textContent=Math.ceil((30-ticks)/10)
+   if(ticks>=30)video.close('completed')
+  },100)
+ })
+}
+let videoPending=false
+async function claim(){
+ if(videoPending)return
  calendar()
  if($('claim').disabled)return
- wallet.day=wallet.day%7+1
- wallet.last=localDay()
- wallet.hearts+=rewards[wallet.day-1]
- saveWallet();calendar()
- $('bank').animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],450)
+ const date=localDay()
+ if(wallet.last!==date){
+  wallet.day=wallet.day%7+1
+  wallet.last=date
+  award(rewards[wallet.day-1])
+  return
+ }
+ videoPending=true
+ try{
+  const complete=await simulateRewardedVideo('daily_checkin_repeat')
+  calendar()
+  if(localDay()!==date||wallet.last!==date||wallet.bonusDate===date)return
+  if(!complete){$('note').textContent='未看完，未发放额外奖励。可以重试。';return}
+  wallet.bonusDate=date
+  const amount=rewards[wallet.day-1]
+  award(amount)
+  $('note').textContent='额外领取成功，复活爱心 +'+amount
+ }finally{videoPending=false}
 }
 function nextLevel(){
  if(saved.state&&!done.includes(saved.level))return saved.level
@@ -1038,5 +1124,5 @@ openPractice()
 window.addEventListener('hashchange',()=>{if(location.hash==='#practice')openPractice()})
 window.addEventListener('storage',calendar)
 window.addEventListener('focus',calendar)
-setInterval(()=>{if(!$('home').hidden)calendar()},30000)
+setInterval(()=>{if(!$('home').hidden&&wallet.last!==localDay())calendar()},30000)
 </script></html>
