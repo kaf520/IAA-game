@@ -489,18 +489,150 @@ footer button[data-count="+"]:after{background:#cf5811}
 .ripeCrop{position:absolute;pointer-events:none;inset:10%;font-size:5cqw;z-index:2;display:grid;place-items:center}
 .cell:has(.seal) .ripeCrop{display:none}
 @media(prefers-reduced-motion:no-preference){.ripeCrop{animation:ripe .55s .3s both}}
+/* Interactive village. The four panoramas share their bridge and river coordinates. */
+body:has(#home:not([hidden])):before{filter:blur(14px) brightness(.72);transform:scale(1.08)}
+#home{width:min(100vw,57svh,550px);height:100svh;max-height:225vw;overflow:hidden;isolation:isolate;box-shadow:0 0 42px #102f2099}
+#land,#land:before,.weather{position:absolute;inset:0}
+#land:before,.farmPanel .vista{content:"";background:url(meadows.webp) var(--season) center/401% 100%}
+#land:before{inset:0 -1%}
+#home nav{position:absolute;top:max(2.5%,env(safe-area-inset-top));left:4%;width:92%;gap:2cqw}
+#person{width:12cqw;height:12cqw}
+#bank,#money{height:8.4cqw;display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:4cqw;color:#683216;background:linear-gradient(#fffdf0,#ffe9b1);border:2px solid #a45921;box-shadow:0 2px #743d19,inset 0 -2px #ecb563;border-radius:10cqw;padding:0 2.6cqw;margin:0}
+#money{margin-right:auto}
+.kit,.fruit,.landmark{display:inline-block;background:url(farmkit.webp) 0 0/300% 300% no-repeat;aspect-ratio:1;vertical-align:middle;flex-shrink:0}
+.kit.coin{width:8cqw;background-position:100% 0;margin-left:-4cqw}
+.book{background-position:0 50%}.dates{background-position:50% 50%}.cup{background-position:100% 50%}.pack{background-position:0 100%}.bud{background-position:50% 100%}.flower{background-position:100% 100%}
+.fruit,.landmark{background-image:url(produce.webp);background-size:400% 400%;width:1.65em;filter:drop-shadow(0 1px 1px #53270545);pointer-events:none}
+.landmark{background-image:url(cottages.webp);width:100%;max-width:none}
+#home #orchard{position:absolute;left:27%;top:11%;width:46%;height:10%;flex-direction:column;gap:0;background:linear-gradient(#db8739,#a6551d 55%,#853d14);border:2px solid #693509;border-radius:3cqw;box-shadow:inset 0 2px #ffcc76,inset 0 -3px #713710,0 3px 0 #502807,0 6px 9px #43291473;color:#fff5cb;font-size:5.8cqw;letter-spacing:.3cqw;text-shadow:0 2px #61300e}
+#orchard:before,#orchard:after{content:'';position:absolute;bottom:94%;height:3.6cqw;width:1.45cqw;border:1px solid #64301e;background:#ffce61;border-radius:1cqw;left:10%}
+#orchard:after{left:86%}
+#home #orchard small{font-size:3.35cqw;color:#fff1b1}
+#home #fieldDay{position:absolute;top:13%;left:3%;width:21%;padding:1.2cqw 0;flex-direction:column;gap:.5cqw;border-radius:3cqw;font-size:4cqw;color:#fff;background:linear-gradient(#35c4e9,#087eac);border:2px solid #fff7cc;box-shadow:0 3px #174e68;text-shadow:0 1px 2px #134c62}
+#fieldDay small{font-size:2.7cqw;letter-spacing:0;color:#fffce2}
+#play{position:absolute;left:14%;bottom:14.6%;width:72%;height:8.6%;font-size:6.2cqw}
+#dock{position:absolute;bottom:max(2.6%,env(safe-area-inset-bottom));left:7%;width:86%;display:flex;justify-content:space-between}
+#dock button{position:relative;flex-direction:column;gap:0;margin:0;width:18cqw;height:18cqw;color:#743408;font-size:3.5cqw;background:linear-gradient(#fffff3,#ffe6ab);box-shadow:inset 0 -1cqw #e8af61,0 3px #80370d,0 6px 10px #58260363;border:2px solid #a65a21;border-radius:4cqw;line-height:1.1}
+#dock .kit{width:10.5cqw}
+#dock .ready:after,#dock #sign.available:after{content:'';position:absolute;right:-1cqw;top:-1cqw;background:#ef3d12;width:3cqw;height:3cqw;border-radius:50%;border:2px solid white}
+#land button{position:absolute;padding:0;box-shadow:none;border-radius:0;background-color:transparent}
+.site{aspect-ratio:1;filter:drop-shadow(0 1.3cqw .7cqw #47260960)}
+#site0{width:30%;left:61%;bottom:66%}
+#site1{width:38%;left:0;bottom:51%}
+#site2{width:30%;right:0;bottom:54%}
+#site3{width:31%;right:6%;bottom:39%}
+.site[data-tier="0"] .landmark{filter:saturate(.84) brightness(.96)}
+.site[data-tier="1"] .landmark{transform:scale(1.07)}
+.site b,.bed b{position:absolute;color:#fff9da;background:#673809eb;border-radius:4cqw;padding:.45cqw 2cqw;font-size:3.4cqw;text-shadow:0 1px 2px #713906;white-space:nowrap;bottom:0;border:1px solid #ffde94}
+.site .canBuild{background:#62b52b;top:5%;bottom:auto;right:3%;font-size:5cqw;line-height:1.3;border:2px solid white}
+#land .helper{width:21%;left:38%;bottom:39%;filter:drop-shadow(0 4px 2px #51350a66)}
+.waterer{background-position:50% 0}
+.souvenir{left:1%;bottom:39%;width:20%}.souvenir .fruit{width:100%}
+.beds{position:absolute;inset:61% 2% 25%;display:flex;justify-content:space-around}
+#land .bed{position:relative;width:32%;height:100%;isolation:isolate}
+.soil{position:absolute;inset:17% 3% 15%;border-radius:18%;background:repeating-linear-gradient(165deg,#995123 0 1.3cqw,#803712 1.45cqw 2.5cqw);border:1.3cqw solid #f2b764;box-shadow:inset 0 4px 4px #5d2809,0 2cqw #a14d1d,0 2.3cqw #713314,0 3cqw 2cqw #44210266;transform:perspective(34cqw) rotateX(42deg)}
+.plant{position:absolute;width:47%;aspect-ratio:1;bottom:41%;left:6%;filter:drop-shadow(0 1cqw .5cqw #4b2a165e)}
+.plant.p1{left:47%}.plant.p2{left:26%;bottom:20%}
+.plant i{position:absolute;inset:0;width:100%}
+.plant .kit{opacity:0}
+.plant:not(:has(.fruit)) .bud{opacity:1;transform:scale(.75)}
+.bed b{bottom:0;font-size:3.15cqw}
+.farmPanel .vista{background-size:401% 400%;background-position:var(--season) 38%}
+.homestead .fruit{width:100%}
+.commission>span .fruit{width:42px}
+.ripeCrop .fruit{width:100%}
+.beforeAfter{display:flex;justify-content:space-evenly;align-items:center;background:#ffedbe;border-radius:15px;padding:12px;font-size:22px}
+.beforeAfter .landmark{width:41%}
+.detail button:disabled{filter:grayscale(.9)}
+.detail small{color:#874820}
+.weather,.runnel,.toBarn{pointer-events:none;position:absolute}
+.weather i{position:absolute;width:2.3cqw;height:1.6cqw;background:pink;border-radius:100% 0;opacity:.85;top:-4%}
+[data-season="1"] .weather i{background:#fffca6;box-shadow:0 0 6px gold;width:1.3cqw;border-radius:50%}
+[data-season="2"] .weather i{background:#f46719}
+[data-season="3"] .weather i{background:white;border-radius:50%;width:1.5cqw}
+.runnel{inset:0;width:100%;height:100%;fill:none;stroke:#7bf7ff;stroke-width:2;stroke-linecap:round;opacity:0;filter:drop-shadow(0 2px 2px #027cd9)}
+.toBarn{top:64%;width:10%;opacity:0}.toBarn .fruit{width:100%}
+@media(prefers-reduced-motion:no-preference){
+.weather i{animation:drift linear infinite}
+@keyframes drift{to{transform:translate(9cqw,218cqw) rotate(600deg)}}
+.helper{animation:bob 3s infinite}
+@keyframes bob{50%{translate:0 -1cqw}}
+.runnel{animation:flood 1.3s linear;stroke-dasharray:110}
+@keyframes flood{0%{stroke-dashoffset:110;opacity:1}70%{stroke-dashoffset:0;opacity:1}}
+.ripen .bud{animation:grow .5s .38s both}
+.ripen .flower{animation:grow .48s .84s both}
+@keyframes grow{0%,100%{opacity:0;transform:scale(.2)}25%,80%{opacity:1;transform:scale(1)}}
+.ripen .fruit{animation:ripe .52s 1.24s both}
+.ripen .soil{animation:wetSoil 1.8s}
+@keyframes wetSoil{50%{filter:brightness(.65)}}
+.toBarn{animation:collect .8s ease-in both}
+@keyframes collect{0%{opacity:0}18%,70%{opacity:1}100%{left:71%;top:25%;transform:scale(.5);opacity:0}}
+.building .landmark{animation:erect 1.5s both}
+@keyframes erect{0%,60%{opacity:.4;transform:scale(.78)}80%{transform:scale(1.1)}}
+.building:after{content:'';position:absolute;inset:10%;background:repeating-linear-gradient(90deg,#ac5621 0 5%,transparent 5% 46%),repeating-linear-gradient(#f4b052 0 6%,transparent 6% 45%);animation:erect 1s reverse}
+}
+.landmark.starter{background-image:url(starters.webp);background-size:200% 200%;width:85%}
+.homestead .landmark.starter{width:90%}
+#site0{width:32%;bottom:64%}
+#site1{width:41%;left:-2%;bottom:50%}
+#site2{width:31%;right:0;bottom:52%}
+#site3{width:32%;bottom:39%}
+#site1[data-tier="0"]{width:33%;left:1%;bottom:51%}
+#site1:after{content:"";position:absolute;width:23%;height:6%;bottom:3%;left:55%;border-radius:50%;border:2px solid #fff;pointer-events:none}
+#site1[data-tier="0"]:after{left:16%;bottom:10%}
+#site1.building:after{display:none}
+.hammer{position:absolute;top:5%;right:0;width:45%;transform-origin:50% 95%}
+@media(prefers-reduced-motion:no-preference){
+#site1:after{animation:ripple 1.45s linear infinite}
+@keyframes ripple{0%{scale:.3}100%{scale:1.65;opacity:0}}
+.hammer{animation:hammer .34s ease-in-out 4}
+@keyframes hammer{50%{rotate:-48deg}}
+}
+#land .soil{inset:20% 7% 16%;box-shadow:inset 0 4px 4px #5d2809,0 2cqw #a14d1d,0 2.3cqw #713314,0 3cqw 2cqw #44210266}
+#land .beds{left:3%;right:3%}
+#land .plant{width:50%}
+#land .site:active,#land .bed:active{scale:.96}
+#land .bed b{bottom:-2%}
+#home #orchard{height:9%;top:11.4%}
+#dock .ready:after{content:''}
+#home #fieldDay small{letter-spacing:0;white-space:nowrap}
+.farmPanel .homestead .built{background:radial-gradient(ellipse at center 82%,#5a8c28 15%,#bde249 33%,transparent 35%)}
+.beforeAfter .landmark.starter{width:41%}
+#site1{left:0;width:40%}
+#land .marketUp{position:absolute;right:4%;top:48%;width:max(36px,9cqw);height:max(36px,9cqw);border:2px solid #fffaaf;border-radius:50%;box-shadow:0 2px #39701c;background:#62b52b;color:white;text-shadow:0 1px #74451e;font-size:5cqw}
+.runnel{z-index:0}
+.souvenir,#land .helper,.beds,.site{z-index:1}
+#land .marketUp,.toBarn{z-index:2}
+.runnel path{stroke:#0d90ce;stroke-width:2.6}
+.runnel .glint{stroke:#87faff;stroke-width:1.6}
+.runnel .foam{stroke:white;stroke-width:.5;stroke-dasharray:1 2}
+.rotor{position:absolute;left:57%;top:52%;width:26%;height:32%;transform:skewY(-7deg);overflow:visible;pointer-events:none}
+#site1[data-tier="2"] .rotor{left:59%;top:51%;width:27%}
+#site1[data-tier="3"] .rotor{left:59%;top:48%;width:28%;height:35%}
+#site1[data-tier="4"] .rotor{left:58%;top:47%;width:31%;height:37%}
+@media(prefers-reduced-motion:no-preference){
+.rotor g{transform-origin:50% 50%;animation:spinMill 8s linear infinite}
+@keyframes spinMill{to{rotate:360deg}}
+}
+@media(max-height:680px){
+#site0{width:29%;bottom:65%}#site2{width:28%}#site3{width:28%}
+#home #orchard{height:9%;font-size:5cqw}
+#home #fieldDay{top:12%}
+#home nav{top:2%}
+}
 </style>
 <section id="home">
-<nav><button id="person" aria-label="个人信息" onclick="profile()"></button><span id="bank"></span><button id="bag" onclick="bag()" aria-label="背包" title="背包"><svg viewBox="0 0 40 40" aria-hidden="true" stroke="#773712" stroke-width="2" stroke-linejoin="round"><defs><linearGradient id="sack" x2="0" y2="1"><stop stop-color="#ffcf58"/><stop offset="1" stop-color="#e36416"/></linearGradient></defs><rect x="14" y="2" width="12" height="10" rx="4" fill="none" stroke-width="3"/><rect x="2" y="20" width="36" height="15" rx="4" fill="#b95624"/><rect x="6" y="6" width="28" height="31" rx="9" fill="url(#sack)"/><path d="M7 16Q20 24 33 16" fill="none"/><rect x="11" y="23" width="18" height="11" rx="3" fill="#ffdb65"/><path d="M12 27h16"/><rect x="17" y="15" width="6" height="7" rx="2" fill="#fff49a"/><path d="M11 14q1-4 6-4" fill="none" stroke="#fff2b0" stroke-linecap="round"/></svg></button>
-<button data-icon="help" aria-label="玩法说明" onclick="help()"></button>
+<div id="land"></div><nav><button id="person" aria-label="个人信息" onclick="profile()"></button><span id="bank"></span><span id="money"></span><button data-icon="help" aria-label="玩法说明" onclick="help()"></button>
 <button id="prefs" aria-label="设置" onclick="settings()"><svg viewBox="0 0 24 24" width="60%" fill="currentColor"><path fill-rule="evenodd" d="M10 1h4l1 3 2 1 3-1 2 4-2 2v4l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-4L2 8l2-4 3 1 2-1zM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg></button></nav>
-<div class="brand"><h1><img src="logo.webp" alt="灌溉小田"></h1><div>农田数独</div></div>
+
+<button id="orchard" onclick="farmView()"></button>
+<button id="fieldDay" onclick="weekView()"></button>
 <button id="play" onclick="enter(nextLevel())"></button>
-<button id="select" data-icon="menu" onclick="choose()">选择关卡 <span id="score"></span></button>
-<div class="events"><button onclick="weekView()" id="fieldDay"></button><button id="orchard" onclick="farmView()"></button></div>
-<div class="tiles">
-<button onclick="calendar();daily.showModal()" id="sign"><strong>七日签到</strong><i class="art a0"></i><span id="signState"></span></button>
-<button onclick="ranking()" id="rank"><strong>排行榜</strong><i class="art a1"></i><span id="rankState"></span></button>
+<div id="dock">
+<button id="select" onclick="choose()"><i class="kit book"></i>选关<span hidden id="score"></span></button>
+<button id="sign" onclick="calendar();daily.showModal()"><i class="kit dates"></i>签到<span hidden id="signState"></span></button>
+<button id="rank" onclick="ranking()"><i class="kit cup"></i>排行<span hidden id="rankState"></span></button>
+<button id="bag" onclick="bag()" aria-label="背包"><i class="kit pack"></i>背包</button>
 </div>
 </section>
 <dialog id="daily"><h2>七日签到<button class="close" aria-label="关闭" onclick="daily.close()">×</button></h2>
@@ -861,7 +993,6 @@ const seasons=['春日花田','夏日荷塘','金秋果园','冬雪暖棚']
 const produce=[['小麦','胡萝卜','草莓'],['玉米','番茄','西瓜'],['水稻','南瓜','葡萄'],['白菜','土豆','雪梨']]
 const ornaments=['樱花树','荷花池','红枫树','雪人']
 const buildings=['粮仓','水车','温室','集市']
-const cropArt=[['🌾','🥕','🍓'],['🌽','🍅','🍉'],['🌾','🎃','🍇'],['🥬','🥔','🍐']]
 const unlockedFarm=()=>done.includes(2)
 let orchard={year:0,season:0,sold:0,stock:[0,0,0],tiers:[0,0,0,0],coins:0,orders:[0,0,0],revision:0,seen:{},ads:{}}
 let farmRun,farmDirty,settled
@@ -875,7 +1006,10 @@ function storeOrchard(){
  try{localStorage[farmKey]=JSON.stringify(orchard)}catch{orchard.volatile=true}
  farmLabel()
 }
-function crop(i){return cropArt[orchard.season][i]}
+function crop(i){
+ const s=orchard.season
+ return `<i class="fruit" role="img" aria-label="${i===3?ornaments[s]:produce[s][i]}" style="background-position:${i*100/3}% ${s*100/3}%"></i>`
+}
 function capacity(){return 15+orchard.tiers[0]*10}
 function order(i){
  const f=orchard,t=(f.orders[i]+f.season)%3,rare=f.tiers[2]>0
@@ -886,7 +1020,7 @@ function order(i){
 }
 function farmLabel(){
  const f=readOrchard(),ready=[0,1,2].filter(i=>order(i).ready).length
- $('orchard').innerHTML='四季农场<small>'+(!unlockedFarm()?'第 3 关后开放':ready?ready+' 单可交付':seasons[f.season]+' · '+f.sold+'/8')+'</small>'
+ renderVillage(f,ready)
 }
 function addCrops(amounts){
  let surplus=0
@@ -909,11 +1043,11 @@ function harvestFarm(key,perfect){
  if(perfect)amounts[1]++
  f.seen[key]=true
  const extra=addCrops(amounts)
- f.cropBonus=amounts
+ f.cropBonus=amounts;f.bloom=amounts
  storeOrchard()
  grid.querySelectorAll('.sprout').forEach((cell,j)=>{
   const fruit=document.createElement('span')
-  fruit.className='ripeCrop';fruit.textContent=crop(j%(glass&&!repeat?3:2))
+  fruit.className='ripeCrop';fruit.innerHTML=crop(j%(glass&&!repeat?3:2))
   cell.append(fruit)
  })
  const line=amounts.map((v,i)=>v?crop(i)+' +'+v:'').join(' ')
@@ -932,15 +1066,15 @@ function farmView(tab=0,notice=''){
  const benefits=['每种容量 +10','每关每日首收增产','解锁稀有作物','每单多赚 25 金币']
  const build=buildings.map((name,i)=>`<div class="commission"><span>${landmark(i)}</span><div>${name} · Lv.${lv[i]}<small>${lv[i]===4?'满级':i===2&&lv[i]?'提高稀有作物产量':benefits[i]}</small></div><button ${lv[i]===4||cost(i)>f.coins?'disabled':''} onclick="upgrade(${i},${rev})">${lv[i]===4?'已满':cost(i)+' 金币'}</button></div>`).join('')
  const stars=f.decor?.[s]||0
- const decor=`<div class="commission"><span>${['🌸','🪷','🍁','⛄'][s]}</span><div>${ornaments[s]} · ★${stars}<small>每年本季可收藏一次</small></div><button ${stars>f.year||f.coins<decorPrice(f)?'disabled':''} onclick="buyDecor(${rev})">${stars>f.year?'已收藏':decorPrice(f)+' 金币'}</button></div>`
+ const decor=`<div class="commission"><span>${crop(3)}</span><div>${ornaments[s]} · ★${stars}<small>每年本季可收藏一次</small></div><button ${stars>f.year||f.coins<decorPrice(f)?'disabled':''} onclick="buyDecor(${rev})">${stars>f.year?'已收藏':decorPrice(f)+' 金币'}</button></div>`
  const prize=f.sold>=8?`<button class="turn" onclick="nextSeason(${rev})">进入${seasons[(s+1)%4]} ›</button>`:`<span>交付 ${f.sold} / 8 单</span>`
  const bonus=[['crop','上次收成再领一次'],['cash','上单金币翻倍'],['swap','换一批订单'],['rare',produce[s][2]+' +2']].map(([id,label])=>{
   const off=f.ads[id]||id==='crop'&&!f.cropBonus||id==='cash'&&!f.cashBonus||id==='rare'&&!lv[2]
   return `<div class="commission"><div>${label}</div><button ${off?'disabled':''} onclick="farmAd('${id}',${rev})">${f.ads[id]?'已使用':off?'未开启':id==='swap'?'▶ 更换':'▶ 领取'}</button></div>`
  }).join('')
- sheet('四季农场',`<div class="vista climate${s}"><div><b>第 ${f.year+1} 年 · ${seasons[s]}</b><strong>金币 ${f.coins}</strong></div>
- <div class="homestead">${lv.map((v,i)=>`<span class="${v?'built':''}">${landmark(i)}${v?'<b>'+v+'</b>':''}</span>`).join('')}${stars?'<span class="built">'+['🌸','🪷','🍁','⛄'][s]+'<b>'+stars+'</b></span>':''}</div>
- <div class="plots">${f.stock.map((v,i)=>`<span>${v?crop(i).repeat(Math.min(3,v)):'🌱'}</span>`).join('')}</div><div><span>每种上限 ${capacity()}</span>${prize}</div></div>
+ sheet('四季农场',`<div class="vista" style="--season:${s*100/3}%"><div><b>第 ${f.year+1} 年 · ${seasons[s]}</b><strong>金币 ${f.coins}</strong></div>
+ <div class="homestead">${lv.map((v,i)=>`<span class="built">${landmark(i)}<b>${v}</b></span>`).join('')}${stars?'<span class="built">'+crop(3)+'<b>'+stars+'</b></span>':''}</div>
+ <div><span>每种上限 ${capacity()}</span>${prize}</div></div>
  <div class="produce">${stock}</div><div class="farmtabs">${['订单','建设','加领','说明'].map((t,i)=>`<button aria-pressed="${tab===i}" onclick="farmView(${i})">${t}</button>`).join('')}</div>
  <div class="farmNote" role="status">${f.volatile?'无法保存，仅本次有效':notice||['交付换金币，满 8 单可换季','优先建温室，解锁'+produce[s][2]+'订单','每项每天一次 · 模拟视频',''][tab]}</div>
  ${[orders,build+decor,bonus,`<div class="farmInfo">每关每天首次通关收获 ${5+lv[1]} 份${produce[s][0]}、${3+Math.floor(lv[1]/2)} 份${produce[s][1]}${lv[2]?'和 '+lv[2]+' 份'+produce[s][2]:''}。重玩同题保底收获 2 份和 1 份普通作物。零误灌且没看提示，第二种作物再加 1。<p>每日一田也有收成。仓满后多余作物每份卖 5 金币。交付会消耗作物。换季时剩余作物折成金币，建筑和金币保留。冬季结束后进入新一年。</p>作物不会枯萎。加领仅保留最近一局收成和最近一单金币，换季前记得领取。</div>`][tab]}
@@ -958,14 +1092,23 @@ function upgrade(i,rev){
  const f=readOrchard()
  if(rev!==f.revision||f.tiers[i]>=4||f.coins<cost(i))return farmView(1)
  f.coins-=cost(i);f.tiers[i]++
- storeOrchard();feedback(880);farmView(1,buildings[i]+' 已升至 '+f.tiers[i]+' 级')
+ storeOrchard();feedback(880)
+ if(!$('home').hidden){
+  modal.close()
+  const el=$('site'+i)
+  el.insertAdjacentHTML('beforeend','<svg class="hammer" viewBox="0 0 48 48" stroke="#723713" stroke-width="3" stroke-linejoin="round"><path fill="#ffc050" d="M19 13h9v31h-9z"/><path fill="#d1e5ed" d="M5 4h28l10 9-15-2v8H5z"/></svg>')
+  el.classList.add('building')
+  setTimeout(()=>{el.classList.remove('building');el.querySelector('.hammer')?.remove()},1550)
+  return
+ }
+ farmView(1,buildings[i]+' 已升至 '+f.tiers[i]+' 级')
 }
 function nextSeason(rev,confirm=false){
  const f=readOrchard()
  if(f.revision!==rev||f.sold<8)return farmView()
  const value=f.stock.reduce((a,b)=>a+b)*5
  if(!confirm)return sheet('准备换季',`库存将售出换取 ${value} 金币，订单与待加领奖励刷新。建筑和金币保留。<button class="primary" onclick="nextSeason(${rev},true)">确认换季</button><button onclick="farmView()">先等等</button>`)
- f.coins+=value;f.stock.fill(0);f.sold=0;f.cropBonus=null;f.cashBonus=0
+ f.coins+=value;f.stock.fill(0);f.bloom=null;f.sold=0;f.cropBonus=null;f.cashBonus=0
  f.season=(f.season+1)%4
  if(!f.season)f.year++
  storeOrchard();farmView(0,'新季节到了 · 金币 +'+value)
@@ -982,12 +1125,9 @@ async function farmAd(id,rev){
  f.ads[id]=true;storeOrchard();farmView(2,'领取成功')
 }
 
-function landmark(i){
- const barn='<path fill="#ed6040" d="M9 28 36 9 63 28V58H9Z"/><path fill="#ffe1a1" d="M6 32 13 16 36 5 59 16 66 32 36 14Z"/><path fill="#983e27" d="M23 58V36H49V58"/><path stroke="#ffe9b8" d="M23 36 49 58M49 36 23 58M10 31H62"/><circle cx="36" cy="24" r="5" fill="#7fe5fb"/>'
- const wheel='<path fill="#86401b" d="M23 60 36 22 49 60Z"/><g class="wheel"><circle cx="36" cy="32" r="24" fill="#d18127"/><circle cx="36" cy="32" r="18" fill="#75daf3"/>'+Array.from({length:8},(_,k)=>`<path transform="rotate(${45*k} 36 32)" fill="#fdb343" d="M34 33V9H29V4H43V9H38V33Z"/>`).join('')+'<circle cx="36" cy="32" r="6" fill="#ffed97"/></g>'
- const glass='<path fill="#85ead9" d="M6 58V29L21 10H51L66 29V58Z"/><path fill="#daffff" d="M6 29 21 10H51L66 29Z"/><path fill="none" d="M25 58V29L31 10M47 58V29L41 10M6 29H66"/><path fill="#5ca736" d="M7 55Q12 34 23 53Q33 25 44 52Q60 30 66 55Z"/>'
- const market='<path fill="#ffc450" d="M11 26H61V56H11Z"/><path fill="#743c22" d="M16 26H56V45H16Z"/>'+Array.from({length:5},(_,k)=>`<path fill="${k%2?'#fff0b2':'#ff6141'}" d="M${12+k*9.6} 10h9.6L${6+(k+1)*12} 28q-6 10-12 0Z"/><circle fill="${k%2?'#97cc25':'#ff7e2c'}" cx="${17+k*9}" cy="43" r="5"/>`).join('')
- return `<svg class="landmark" viewBox="0 0 72 66" stroke="#6f381b" stroke-width="2.2" stroke-linejoin="round"><ellipse cx="36" cy="58" rx="33" ry="6" stroke="none" fill="#36551477"/>${[barn,wheel,glass,market][i]}</svg>`
+function landmark(i,tier=orchard.tiers[i]){
+ if(!tier)return `<i class="landmark starter" style="background-position:${i%2*100}% ${i>1?100:0}%"></i>`
+ return `<i class="landmark" style="background-position:${Math.max(0,tier-1)*100/3}% ${i*100/3}%"></i>`
 }
 function decorPrice(f){return 800*((f.decor?.[f.season]||0)+1)}
 function buyDecor(rev){
@@ -996,6 +1136,58 @@ function buyDecor(rev){
  if(f.revision!==rev||f.coins<price||f.decor[f.season]>f.year)return farmView(1)
  f.coins-=price;f.decor[f.season]++
  storeOrchard();feedback(990);farmView(1,'已收藏 '+ornaments[f.season])
+}
+
+function rotor(){
+ return `<svg class="rotor" viewBox="0 0 100 100" preserveAspectRatio="none"><circle cx="50" cy="50" r="46" fill="#502903" stroke="#fcb549" stroke-width="7"/><g stroke="#9d4616" stroke-width="2" fill="#ef9b3d">${Array.from({length:8},(_,j)=>`<path transform="rotate(${45*j} 50 50)" d="M46 6h8l3 44H43Z"/>`).join('')}<circle cx="50" cy="50" r="12" fill="#ffce62"/><circle cx="50" cy="50" r="5"/></g></svg>`
+}
+function inspectSite(i){
+ if(!unlockedFarm())return farmView()
+ const f=readOrchard(),v=f.tiers[i],price=cost(i)
+ const benefit=['每种作物容量 +10','每日首次通关产量提升',v?'稀有作物产量 +1':'开启'+produce[f.season][2]+'收获和订单','每笔订单多赚 25 金币'][i]
+ sheet(buildings[i],`<div class="beforeAfter">${landmark(i)}${v<4?'→'+landmark(i,v+1):''}</div>
+ <p>${v===4?'已升至最高等级':(v?'等级 '+v:'待修建')+' → 等级 '+(v+1)+' · '+benefit}</p>
+ <small>拥有 ${f.coins} 金币</small>
+ ${v===4?'':`<button class="primary" ${f.coins<price?'disabled':''} onclick="upgrade(${i},${f.revision})">${v?'升级':'修建'} · ${price} 金币</button>`}
+ <button onclick="farmView()">去集市交付</button>`,'detail')
+}
+function renderVillage(f,ready){
+ const s=f.season,open=unlockedFarm()
+ $('money').innerHTML='<i class="kit coin"></i>'+f.coins
+ $('orchard').innerHTML=seasons[s]+'<small>'+(!open?'第 3 关后开放':f.sold===8?'可换季 ›':'第 '+(f.year+1)+' 年 · '+f.sold+'/8 单')+'</small>'
+ const k=$('land')
+ k.style.setProperty('--season',s*100/3+'%')
+ k.dataset.season=s
+ const blossom=f.bloom&&!$('home').hidden&&!modal.open
+ const sites=f.tiers.map((v,i)=>{
+  const up=open&&v<4&&f.coins>=cost(i)
+  return `<button class="site" id="site${i}" data-tier="${v}" aria-label="${buildings[i]}${i===3?'订单':'升级'}" onclick="${i===3?'farmView()':'inspectSite('+i+')'}">${landmark(i)}${i===1&&v?rotor():''}${i===3?'<b class="marketLabel">'+(ready?ready+' 单可交付':'集市')+' ›</b>':up?'<b class="canBuild">↑</b>':''}</button>`
+ }).join('')
+ const beds=[0,1,2].map(i=>{
+  const locked=i===2&&!f.tiers[2]
+  return `<button class="bed ${blossom&&f.bloom[i]?'ripen':''}" aria-label="${produce[s][i]}，${locked?'建造温室解锁':'库存'+f.stock[i]}" onclick="${locked?'inspectSite(2)':'farmView()'}"><i class="soil"></i>
+  ${[0,1,2].map(j=>`<span class="plant p${j}"><i class="kit bud"></i><i class="kit flower"></i>${locked?'':crop(i)}</span>`).join('')}
+  <b>${locked?'建温室':open?produce[s][i]+' '+f.stock[i]:produce[s][i]}</b></button>`
+ }).join('')
+ k.innerHTML=`<div class="weather">${Array.from({length:12},(_,i)=>`<i style="left:${(i*37)%98}%;animation-delay:-${i*1.47}s;animation-duration:${7+i%6}s"></i>`).join('')}</div>
+ ${sites}${open&&f.tiers[3]<4&&f.coins>=cost(3)?'<button class="marketUp" aria-label="升级集市" onclick="inspectSite(3)">↑</button>':''}<button class="helper kit ${blossom?'waterer':''}" aria-label="农场说明" onclick="farmView(3)"></button>
+ ${f.decor?.[s]?'<button class="souvenir" onclick="farmView(1)">'+crop(3)+'</button>':''}
+ <div class="beds">${beds}</div>`
+ if(blossom){
+  const stream="M25 93 Q37 104 28 114 T16 136 M27 116 Q47 119 50 135 M38 121 Q78 115 84 135"
+  k.insertAdjacentHTML('beforeend',`<svg class="runnel" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="${stream}"/><path class="glint" d="${stream}"/><path class="foam" d="${stream}"/></svg>`)
+  f.bloom.forEach((count,i)=>{
+   if(!count)return
+   k.insertAdjacentHTML('beforeend',`<span class="toBarn" style="left:${12+33*i}%;animation-delay:${1.8+i*.15}s">${crop(i)}</span>`)
+  })
+   queueMicrotask(()=>{
+   if(modal.open||$('home').hidden)return
+   const latest=readOrchard()
+   if(latest.lastRun!==f.lastRun)return
+   latest.bloom=null
+   try{localStorage[farmKey]=JSON.stringify(latest)}catch{}
+  })
+ }
 }
 </script><script>const $=id=>document.getElementById(id),grid=$('grid'),modal=$('modal')
 const icons={
@@ -1705,6 +1897,7 @@ function calendar(){
  const day=wallet.day===7&&!claimed?0:wallet.day
  $('bank').innerHTML='<b>♥</b> '+wallet.hearts
  $('stock').textContent='复活爱心 × '+wallet.hearts
+ $('sign').classList.toggle('available',bonus||!claimed)
  $('signState').textContent=bonus?'可再领 × '+rewards[day-1]:claimed?'今日已领 ✓':'领取爱心 × '+rewards[day]
  $('count').textContent='本轮已签 '+day+' / 7 天'
  $('week').innerHTML=rewards.map((r,i)=>{
@@ -1798,4 +1991,8 @@ window.addEventListener('focus',calendar)
 setInterval(()=>{if(!$('home').hidden&&wallet.last!==localDay())calendar()},30000)
 
 eventRoute();window.addEventListener("hashchange",eventRoute)
+
+modal.addEventListener('close',()=>{
+ if(!modal.open&&!$('home').hidden&&readOrchard().bloom)farmLabel()
+})
 </script></html>
