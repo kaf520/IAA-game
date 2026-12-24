@@ -489,6 +489,23 @@ footer button[data-count="+"]:after{background:#cf5811}
 .ripeCrop{position:absolute;pointer-events:none;inset:10%;font-size:5cqw;z-index:2;display:grid;place-items:center}
 .cell:has(.seal) .ripeCrop{display:none}
 @media(prefers-reduced-motion:no-preference){.ripeCrop{animation:ripe .55s .3s both}}
+
+/* The calendar and inventory use matching item badges. */
+.itemBadge{display:inline-grid;place-items:center;width:10cqw;height:10cqw;border-radius:31%;color:white;border:2px solid #fff6cb;box-shadow:0 2px 1px #8c471950,inset 0 -3px #552b5429}
+.itemBadge.undo{background:linear-gradient(#64d8ff,#287edf)}
+.itemBadge.reset{background:linear-gradient(#a9df53,#479c32)}
+.itemBadge.hint{background:linear-gradient(#ffca40,#f58114)}
+#daily #week .itemBadge svg,.inventory .itemBadge svg{width:75%;height:75%;color:white;margin:0}
+#daily #week .dayItem,.dailyHeart{display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:3.5cqw}
+#daily #week .dayItem{flex-direction:column}
+.dailyHeart{background:#fff7dd;border-radius:5cqw;padding:0 2cqw;margin-top:1cqw}
+.dailyHeart svg{width:5cqw}
+#daily #week div:last-child{display:grid;grid-template-columns:repeat(4,1fr);padding:0 3cqw 2cqw}
+#daily #week div:last-child strong{grid-column:1/-1}
+#daily #week div:last-child .dailyHeart{flex-direction:column;background:none}
+#daily #week div:last-child .dailyHeart svg{width:10cqw;height:10cqw}
+#daily #week em{top:1cqw;right:.6cqw;bottom:auto;font-size:3cqw;width:5cqw;height:5cqw;border:1px solid white;line-height:4.5cqw}
+#week .taken .itemBadge{opacity:.72}
 /* Interactive village. The four panoramas share their bridge and river coordinates. */
 body:has(#home:not([hidden])):before{filter:blur(14px) brightness(.72);transform:scale(1.08)}
 #home{width:min(100vw,57svh,550px);height:100svh;max-height:225vw;overflow:hidden;isolation:isolate;box-shadow:0 0 42px #102f2099}
@@ -620,9 +637,40 @@ body:has(#home:not([hidden])):before{filter:blur(14px) brightness(.72);transform
 #home #fieldDay{top:12%}
 #home nav{top:2%}
 }
+
+/* Separate the main menu from the interactive village. */
+#home:not(.inFarm) :is(#land,#orchard,#money,#bank,#farmBack,#farmActions),
+#home.inFarm :is(.brand,#farmEntry,#dock,#fieldDay){display:none}
+#home:not(.inFarm){background:url(valley.webp?v=96f6b3d) center 46%/cover}
+#home:not(.inFarm) #person{margin-right:auto}
+#home .brand{position:absolute;top:12%;width:84%;left:8%;height:32%;margin:0}
+#home .brand h1,#home .brand img{width:100%;height:100%;object-fit:contain}
+#home:not(.inFarm) #play{bottom:39%;height:9%;width:76%;left:12%}
+#home:not(.inFarm) #fieldDay,#home #farmEntry{
+ position:absolute;top:66%;height:7.5%;width:40%;left:8%;padding:0;
+ border-radius:4cqw;background:linear-gradient(#fffdf0,#ffe7aa);border:2px solid #ab5a25;
+ box-shadow:inset 0 -3px #efba70,0 3px #8f4419;color:#743408;font-size:4.4cqw;text-shadow:none}
+#home:not(.inFarm) #fieldDay small{display:none}
+#home #farmEntry{left:52%;gap:1cqw}
+#farmEntry .landmark{width:12cqw}
+#farmEntry.ready:after{content:'';position:absolute;right:-3px;top:-3px;background:#ef421b;width:3cqw;height:3cqw;border-radius:50%;border:2px solid white}
+#home #dock{bottom:max(6%,env(safe-area-inset-bottom))}
+#farmBack,#farmActions button{background:#fff2c9;color:#743408;border:2px solid #a75b29;box-shadow:0 3px #86401d}
+#farmBack{position:absolute;top:12%;left:4%;width:12cqw;height:12cqw}
+#farmActions{position:absolute;bottom:16%;left:15%;width:70%;display:flex;justify-content:space-around}
+#farmActions button{width:44%;height:11cqw;font-size:4.3cqw}
+#home.inFarm #play{bottom:max(4%,env(safe-area-inset-bottom))}
+
+#home:not(.inFarm) #fieldDay{flex-direction:row;gap:1cqw}
+#fieldDay img{width:11cqw}
 </style>
 <section id="home">
-<div id="land"></div><nav><button id="person" aria-label="个人信息" onclick="profile()"></button><span id="bank"></span><span id="money"></span><button data-icon="help" aria-label="玩法说明" onclick="help()"></button>
+<div id="land"></div>
+<div class="brand"><h1><img src="logo.webp" alt="灌溉小田"></h1></div>
+<button id="farmEntry" onclick="showVillage(true)"><i class="landmark" aria-hidden="true"></i>四季农场</button>
+<button id="farmBack" onclick="showVillage(false)" aria-label="返回首页" data-icon="house"></button>
+<div id="farmActions"><button onclick="farmView()">订单</button><button onclick="farmView(1)">建设</button></div>
+<nav><button id="person" aria-label="个人信息" onclick="profile()"></button><span id="bank"></span><span id="money"></span><button data-icon="help" aria-label="玩法说明" onclick="help()"></button>
 <button id="prefs" aria-label="设置" onclick="settings()"><svg viewBox="0 0 24 24" width="60%" fill="currentColor"><path fill-rule="evenodd" d="M10 1h4l1 3 2 1 3-1 2 4-2 2v4l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-4L2 8l2-4 3 1 2-1zM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg></button></nav>
 
 <button id="orchard" onclick="farmView()"></button>
@@ -802,7 +850,7 @@ const unlocked=()=>done.length||saved.guiding===false
 function eventHome(){
  const {w,today,total}=weekInfo()
  $('fieldDay').dataset.day=localDay()
- $('fieldDay').innerHTML='每日一田<small>'+(!unlocked()?'引导后开放':prizes.some(([s])=>s<=total&&!w.claims[s])?'★ 周奖励可领':w.scores[today]?'今日 '+w.scores[today]+' 星 · 本周 '+total+' 星':'周'+weekNames[today]+' · '+(6+Math.floor(today/2))+' × '+(6+Math.floor(today/2)))+'</small>'
+ $('fieldDay').innerHTML='<img src="seed.svg?v=96f6b3d" alt="">每日一田<small>'+(!unlocked()?'引导后开放':prizes.some(([s])=>s<=total&&!w.claims[s])?'★ 周奖励可领':w.scores[today]?'今日 '+w.scores[today]+' 星 · 本周 '+total+' 星':'周'+weekNames[today]+' · '+(6+Math.floor(today/2))+' × '+(6+Math.floor(today/2)))+'</small>'
 }
 function weekView(i,tab="day"){
  if(!unlocked())return popup('每日一田','先跟着手指完成新手引导，再来挑战每天的新田。','<button onclick="enter(nextLevel())">进入引导</button>')
@@ -903,7 +951,7 @@ function eventDraw(win,delay,over){
  winTimer=setTimeout(()=>popup('收获 '+stars+' 颗星','周'+weekNames[i]+'最佳 '+w.scores[i]+' 星。'+(run.error?'下次试试零误灌。':'')+(run.hints?'不看提示还能加星。':'')+cropsWon,'<button onclick="home();weekView(undefined,&quot;rewards&quot;)">本周奖励</button>'+(wallet.collected!==localDay()?'<button onclick="home();bag()">每日丰收</button>':'')),delay)
 }
 function eventRoute(){
- if(location.hash==='#farm'){home();farmView();return}
+ if(location.hash==='#farm'){home();showVillage(true);return}
  if(['#today','#gates'].includes(location.hash))home()
  if(location.hash==='#gates'){
   if(done.includes(19))replayLevel(19)
@@ -1051,7 +1099,7 @@ function harvestFarm(key,perfect){
   cell.append(fruit)
  })
  const line=amounts.map((v,i)=>v?crop(i)+' +'+v:'').join(' ')
- return `<div class="yield">${key==='m2'&&!repeat?'四季农场已开启':repeat?'今日重玩收成':'本局收成'}${perfect?' · 完美加成':''}<br>${line}${extra?' · 溢出 +'+extra*5+' 金币':''}</div><button onclick="home();farmView()">去农场交付</button>`
+ return `<div class="yield">${key==='m2'&&!repeat?'四季农场已开启':repeat?'今日重玩收成':'本局收成'}${perfect?' · 完美加成':''}<br>${line}${extra?' · 溢出 +'+extra*5+' 金币':''}</div><button onclick="home();showVillage(true);farmView()">去农场交付</button>`
 }
 const cost=i=>[140,230,180,210][i]*(orchard.tiers[i]+1)
 function farmView(tab=0,notice=''){
@@ -1093,7 +1141,7 @@ function upgrade(i,rev){
  if(rev!==f.revision||f.tiers[i]>=4||f.coins<cost(i))return farmView(1)
  f.coins-=cost(i);f.tiers[i]++
  storeOrchard();feedback(880)
- if(!$('home').hidden){
+ if(!$('home').hidden&&$('home').classList.contains('inFarm')){
   modal.close()
   const el=$('site'+i)
   el.insertAdjacentHTML('beforeend','<svg class="hammer" viewBox="0 0 48 48" stroke="#723713" stroke-width="3" stroke-linejoin="round"><path fill="#ffc050" d="M19 13h9v31h-9z"/><path fill="#d1e5ed" d="M5 4h28l10 9-15-2v8H5z"/></svg>')
@@ -1151,10 +1199,20 @@ function inspectSite(i){
  ${v===4?'':`<button class="primary" ${f.coins<price?'disabled':''} onclick="upgrade(${i},${f.revision})">${v?'升级':'修建'} · ${price} 金币</button>`}
  <button onclick="farmView()">去集市交付</button>`,'detail')
 }
+function showVillage(active){
+ $('home').classList.toggle('inFarm',active)
+ farmLabel()
+ $(active?'farmBack':'farmEntry').focus({preventScroll:true})
+}
 function renderVillage(f,ready){
  const s=f.season,open=unlockedFarm()
  $('money').innerHTML='<i class="kit coin"></i>'+f.coins
  $('orchard').innerHTML=seasons[s]+'<small>'+(!open?'第 3 关后开放':f.sold===8?'可换季 ›':'第 '+(f.year+1)+' 年 · '+f.sold+'/8 单')+'</small>'
+ $('farmEntry').classList.toggle('ready',open&&!!(ready||f.sold===8||f.bloom))
+ if(!$('home').classList.contains('inFarm')){
+  $('land').replaceChildren()
+  return
+ }
  const k=$('land')
  k.style.setProperty('--season',s*100/3+'%')
  k.dataset.season=s
@@ -1526,7 +1584,13 @@ grid.onpointerup=e=>{
  else pending={i,timer:setTimeout(flush,300)}
 }
 const toolsByKey={undo:'撤销',reset:'重来',hint:'提示'}
-const itemDays=['undo','hint','reset','undo','hint','reset','hint']
+const itemDays=[['undo'],['hint'],['reset'],['undo'],['hint'],['reset'],['undo','reset','hint']]
+function rewardLabel(i){
+ return itemDays[i].map(id=>toolsByKey[id]+' +1').join('、')+'，爱心 +'+rewards[i]
+}
+function itemBadge(id){
+ return '<i class="itemBadge '+id+'">'+toolIcon(id)+'</i>'
+}
 function stockUI(){
  const ready=wallet.harvest===localDay()&&wallet.collected!==localDay()
  $('bag').setAttribute('aria-label',ready?'背包，丰收可领':'背包')
@@ -1543,7 +1607,7 @@ function toolIcon(id){
 function bag(){
  readWallet()
  const ready=wallet.harvest===localDay(),taken=wallet.collected===localDay()
- const items=Object.entries(toolsByKey).map(([id,label])=>`<button onclick="pickTool('${id}')">${toolIcon(id)}${label} × ${wallet[id]}<small>${taken||!ready?'看视频 +1':'领取 +1'}</small></button>`).join('')
+ const items=Object.entries(toolsByKey).map(([id,label])=>`<button onclick="pickTool('${id}')">${itemBadge(id)}${label} × ${wallet[id]}<small>${taken||!ready?'看视频 +1':'领取 +1'}</small></button>`).join('')
  sheet('背包',`<div class="event"><strong>每日丰收</strong><p>${taken?'今日已领取，明天再来。':ready?'今天已通关！任选一件免费领取。':'每天通关或重玩成功 1 次，自选一件道具。'}</p></div><div class="inventory">${items}</div><p class="rules">首次赠送每种道具各 1 次，跨关保留。七日签到或看完模拟视频也能补充。</p><button onclick="openDaily()">前往签到</button>`)
 }
 function pickTool(id){
@@ -1898,21 +1962,24 @@ function calendar(){
  $('bank').innerHTML='<b>♥</b> '+wallet.hearts
  $('stock').textContent='复活爱心 × '+wallet.hearts
  $('sign').classList.toggle('available',bonus||!claimed)
- $('signState').textContent=bonus?'可再领 × '+rewards[day-1]:claimed?'今日已领 ✓':'领取爱心 × '+rewards[day]
+ const index=claimed?day-1:day
+ $('signState').textContent=claimed&&!bonus?'今日已领完':rewardLabel(index)
  $('count').textContent='本轮已签 '+day+' / 7 天'
  $('week').innerHTML=rewards.map((r,i)=>{
-  const taken=i<day,today=i===(claimed?day-1:day)
-  return `<div class="${taken?'taken':''} ${today?'today':''}"><strong>第 ${i+1} 天${i===6?' · 丰收礼包':''}</strong><span class="hearts">${heartIcon().repeat(r)}</span><span class="amount">× ${r}</span><span class="dayItem">${toolIcon(itemDays[i])}${toolsByKey[itemDays[i]]} +1</span>${taken?'<em aria-label="已领">✓</em>':''}</div>`
+  const taken=i<day
+  const items=itemDays[i].map(id=>`<span class="dayItem">${itemBadge(id)}${toolsByKey[id]} ×1</span>`).join('')
+  return `<div class="${taken?'taken':''} ${i===index?'today':''}"><strong>第 ${i+1} 天${i===6?' · 丰收礼包':''}</strong>${items}<span class="dailyHeart" aria-label="爱心 ×${r}">${heartIcon()}×${r}</span>${taken?'<em aria-label="已领">✓</em>':''}</div>`
  }).join('')
  const button=$('claim')
  button.disabled=claimed&&!bonus
  button.classList.toggle('extra',bonus)
- button.innerHTML=bonus?camera+'看视频再领一次':claimed?'今日已领完，明天再来':'立即签到 · '+toolsByKey[itemDays[day]]+' +1　♥ ×'+rewards[day]
- $('note').textContent=bonus?'模拟视频可再领 '+rewards[day-1]+' 颗爱心和 1 次'+toolsByKey[itemDays[day-1]]:claimed?'爱心已存入，挑战失败时可用来复活':'每天免费签到，漏签不清零'
+ button.innerHTML=bonus?camera+'看视频再领一次':claimed?'今日已领完，明天再来':'立即签到'
+ $('note').textContent=bonus?'模拟视频可再领一份今日奖励':claimed?'今日奖励已存入背包':'每天领取道具和爱心，漏签不清零'
 }
-function award(amount){
- wallet.hearts+=amount
- wallet[itemDays[wallet.day-1]]++
+function award(){
+ const index=wallet.day-1
+ wallet.hearts+=rewards[index]
+ for(const id of itemDays[index])wallet[id]++
  saveWallet();calendar()
  $('stock').animate([{transform:'scale(1)'},{transform:'scale(1.14)',color:'#e54324'},{transform:'scale(1)'}],520)
  feedback(880)
@@ -1945,7 +2012,8 @@ async function claim(){
  if(wallet.last!==date){
   wallet.day=wallet.day%7+1
   wallet.last=date
-  award(rewards[wallet.day-1])
+  award()
+  $('note').textContent='已领取 '+rewardLabel(wallet.day-1)
   return
  }
  videoPending=true
@@ -1955,9 +2023,8 @@ async function claim(){
   if(localDay()!==date||wallet.last!==date||wallet.bonusDate===date)return
   if(!complete){$('note').textContent='未看完，未发放额外奖励。可以重试。';return}
   wallet.bonusDate=date
-  const amount=rewards[wallet.day-1]
-  award(amount)
-  $('note').textContent='额外领取成功，爱心 +'+amount+'，'+toolsByKey[itemDays[wallet.day-1]]+' +1'
+  award()
+  $('note').textContent='额外领取 '+rewardLabel(wallet.day-1)
  }finally{videoPending=false}
 }
 function nextLevel(){
@@ -1971,6 +2038,7 @@ function home(){
  special=null
  guiding=false;practice=false;lesson=null
  clearTimeout(winTimer);cancelTap();modal.close()
+ $('home').classList.remove('inFarm')
  $('game').hidden=true;$('home').hidden=false
  $('score').textContent='已通关 '+done.length+' / '+levels.length
  renderPlayer();farmLabel()
