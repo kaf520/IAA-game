@@ -663,6 +663,18 @@ body:has(#home:not([hidden])):before{filter:blur(14px) brightness(.72);transform
 
 #home:not(.inFarm) #fieldDay{flex-direction:row;gap:1cqw}
 #fieldDay img{width:11cqw}
+
+.farmTour{font-size:16px}
+.farmTour .tourStep{margin:0 auto 12px;color:#577628;font-size:14px}
+.farmTour p{line-height:1.65;text-align:left;margin:12px 3px}
+.farmTour :is(.trade,.yield,.greenhouse){display:flex;align-items:center;justify-content:space-evenly;background:#ffedba;border-radius:16px;padding:12px 3px;margin:15px 0 8px;gap:4px}
+.farmTour :is(.trade,.yield) span{display:grid;justify-items:center;gap:6px;font-size:14px}
+.farmTour :is(.fruit,.kit.coin){width:48px;margin:0}
+.farmTour .art{width:21%}
+.farmTour .landmark{width:40%}
+.farmTour .greenhouse{line-height:2}
+.farmTour .greenhouse .fruit{width:36px}
+.farmTour .leaveTour{background:none;box-shadow:none;margin:10px auto 0;font-size:15px}
 </style>
 <section id="home">
 <div id="land"></div>
@@ -1080,7 +1092,7 @@ function addCrops(amounts){
  orchard.coins+=surplus*5
  return surplus
 }
-function harvestFarm(key,perfect){
+function harvestFarm(key,perfect,firstUnlock=false){
  if(!unlockedFarm()||settled)return ''
  settled=true
  const f=readOrchard()
@@ -1092,6 +1104,7 @@ function harvestFarm(key,perfect){
  f.seen[key]=true
  const extra=addCrops(amounts)
  f.cropBonus=amounts;f.bloom=amounts
+ if(firstUnlock){f.intro='harvest';f.firstCrop=amounts}
  storeOrchard()
  grid.querySelectorAll('.sprout').forEach((cell,j)=>{
   const fruit=document.createElement('span')
@@ -1099,7 +1112,7 @@ function harvestFarm(key,perfect){
   cell.append(fruit)
  })
  const line=amounts.map((v,i)=>v?crop(i)+' +'+v:'').join(' ')
- return `<div class="yield">${key==='m2'&&!repeat?'四季农场已开启':repeat?'今日重玩收成':'本局收成'}${perfect?' · 完美加成':''}<br>${line}${extra?' · 溢出 +'+extra*5+' 金币':''}</div><button onclick="home();showVillage(true);farmView()">去农场交付</button>`
+ return `<div class="yield">${repeat?'今日重玩收成':'本局收成'}${perfect?' · 完美加成':''}<br>${line}${extra?' · 溢出 +'+extra*5+' 金币':''}</div><button onclick="visitOrders()">去农场交付</button>`
 }
 const cost=i=>[140,230,180,210][i]*(orchard.tiers[i]+1)
 function farmView(tab=0,notice=''){
@@ -1129,12 +1142,16 @@ function farmView(tab=0,notice=''){
  <button class="primary" onclick="enter(${nextField})">${done.length===levels.length?'重玩第 ':'继续第 '}${nextField+1} 关 · 去收获</button>`,'farmPanel')
  modal.scrollTop=0
 }
-function deliver(i,rev){
+function deliver(i,rev,tutorial=false){
  const f=readOrchard(),{need,price,ready}=order(i)
- if(f.revision!==rev||!ready)return farmView()
+ if(f.revision!==rev||!ready)return tutorial?farmIntro():farmView()
+ if(tutorial&&f.intro!=='order')return farmIntro()
  need.forEach((v,j)=>f.stock[j]-=v)
  f.coins+=price;f.cashBonus=price;f.orders[i]++;f.sold=Math.min(8,f.sold+1)
- storeOrchard();feedback(880);farmView(0,'交付成功 · 金币 +'+price)
+ if(tutorial)f.intro='build'
+ storeOrchard();feedback(880)
+ if(tutorial)return farmIntro()
+ farmView(0,'交付成功 · 金币 +'+price)
 }
 function upgrade(i,rev){
  const f=readOrchard()
@@ -1203,6 +1220,7 @@ function showVillage(active){
  $('home').classList.toggle('inFarm',active)
  farmLabel()
  $(active?'farmBack':'farmEntry').focus({preventScroll:true})
+ if(active&&unlockedFarm()&&orchard.intro)farmIntro()
 }
 function renderVillage(f,ready){
  const s=f.season,open=unlockedFarm()
@@ -1247,6 +1265,72 @@ function renderVillage(f,ready){
   })
  }
 }
+
+// Only the first completion of level 3 creates this checkpoint.
+// Existing farms have no checkpoint and never get interrupted.
+function visitOrders(){
+ home()
+ showVillage(true)
+ if(!modal.open)farmView()
+}
+function beginFarmOrder(){
+ const f=readOrchard()
+ if(f.intro==='harvest'){
+  f.intro='order'
+  storeOrchard()
+ }
+ visitOrders()
+}
+function finishFarmIntro(play=false){
+ const f=readOrchard()
+ if(f.intro){
+  delete f.intro
+  delete f.firstCrop
+  storeOrchard()
+ }
+ modal.close()
+ if(play)enter(nextLevel())
+ else if($('home').hidden)home()
+}
+function farmIntro(){
+ const f=readOrchard(),stage=f.intro
+ if(!stage)return farmView()
+ const names=produce[f.season]
+ let title,content,action
+ if(stage==='harvest'){
+  title='四季农场已开启'
+  const loot=f.firstCrop.map((v,i)=>v?`<span>${crop(i)}${names[i]} ×${v}</span>`:'').join('')
+  content=`<b>第 3 关完成 · 收获第一批作物</b>
+   <div class="yield">${loot}</div>
+   <p>通关和完成「每日一田」都能收获作物，收成会自动入仓。去集市换金币吧！</p>`
+  action='<button class="primary" onclick="beginFarmOrder()">去农场交付</button>'
+ }else if(stage==='order'){
+  title='交付第一单'
+  const {need,price,ready}=order(0)
+  const goods=need.map((v,i)=>v?`<span>${crop(i)}${names[i]} ×${v}</span>`:'').join('')
+  content=`<b>以后可以在「集市」查看订单</b>
+   <div class="trade"><i class="art a4"></i>${goods}<strong>→</strong><span><i class="kit coin"></i>${price} 金币</span></div>
+   <p>${ready?'点击下方按钮，把这些作物交给村民。交付后库存减少，金币立即到账。':'库存还不够，先去闯关收获作物，再回集市交付。'}</p>`
+  action=ready?`<button class="primary" onclick="deliver(0,${f.revision},true)">交付给村民 · +${price} 金币</button>`:'<button class="primary" onclick="enter(nextLevel())">去收获</button>'
+ }else{
+  title='第一单交付成功'
+  content=`<b>获得 ${f.cashBonus} 金币 · 本季已交付 ${f.sold} / 8 单</b>
+   <div class="greenhouse">${landmark(2,1)}<span>建造温室 · ${cost(2)} 金币<br>解锁${names[2]}${crop(2)}</span></div>
+   <p>点「建设」就能用金币升级建筑。每季交付满 8 单，点季节牌就能换季。剩余作物会换成金币，建筑会保留。</p>`
+  action=`<button class="primary" onclick="finishFarmIntro(true)">继续第 ${nextLevel()+1} 关 · 收作物</button>`
+ }
+ const step=['harvest','order','build'].indexOf(stage)+1
+ sheet(title,`<div class="tourStep">农场引导 · ${step} / 3</div>${content}${action}
+  <button class="leaveTour" onclick="finishFarmIntro()">${stage==='build'?'逛逛农场':'跳过引导'}</button>`,'farmTour')
+ modal.querySelector('.close').onclick=()=>finishFarmIntro()
+ modal.scrollTop=0
+}
+modal.addEventListener('cancel',e=>{
+ if(modal.classList.contains('farmTour')){
+  e.preventDefault()
+  finishFarmIntro()
+ }
+})
 </script><script>const $=id=>document.getElementById(id),grid=$('grid'),modal=$('modal')
 const icons={
  house:'M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9',
@@ -1496,10 +1580,12 @@ function draw(prev=[],source=-1){
  readWallet()
  wallet.harvest=localDay();saveWallet();stockUI()
  const gift=wallet.collected!==localDay()?'<button onclick="bag()">领取每日奖励</button>':''
+ const farmUnlocked=level===2&&!unlockedFarm()
  if(!done.includes(level))done.push(level)
- const cropsWon=harvestFarm('m'+level,!farmDirty)
+ const cropsWon=harvestFarm('m'+level,!farmDirty,farmUnlocked)
  feedback(990)
  winTimer=setTimeout(()=>{
+  if(farmUnlocked)return farmIntro()
   if(replaying)return popup('重玩完成','第 '+(level+1)+' 关再次通关！'+cropsWon,gift+'<button onclick="choose()">选择关卡</button><button onclick="home()">返回首页</button>')
   popup(done.length===levels.length?'灌溉完成！':'禾苗喝饱啦！','第 '+(level+1)+' 关完成，已灌溉 '+done.length+' / 30 块农田'+cropsWon,gift+(done.length<levels.length?'<button onclick="enter(nextLevel())">下一关 →</button>':'<button onclick="choose()">返回选关</button>'))
  },delay)
