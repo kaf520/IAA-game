@@ -36,7 +36,7 @@ body,h1,small,dialog,footer button{color:#513c29}
 .surface:after{background:linear-gradient(#eeffff,#4cfaff 9%,#0edafa 36%,#0489eb)}
 .wet:before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 16% 4% at 33% 42%,#ffffffc9 65%,transparent),radial-gradient(circle at 73% 67%,white 4%,#9bffff 5%,transparent 8%),radial-gradient(circle at 61% 78%,white 2%,transparent 4%)}
 .wet:nth-child(odd):before{transform:scaleX(-1)}
-.wet.sprout:before{background:center 68%/82% no-repeat url("seed.svg")}
+.wet.sprout:before{background:center 68%/82% no-repeat url("seed.svg?v=ink1")}
 .filling:before,.filling:after{visibility:hidden}
 .cell.miss{background:#ffd4ab}
 .empty.miss:after,.empty.miss:before{background:#e62c29;height:12%;width:62%;box-shadow:0 0 0 1px #fff6d9}
@@ -1831,8 +1831,7 @@ function pour(source,fresh,speed,bottom,route,travel){
   const reach=radius*(1-(1-w)**2)+n*clamp(up*5)
   if(age>0){
    c.save();c.clip(pool)
-   const water=c.createLinearGradient(0,height,0,height+1.35)
-   water.addColorStop(0,'#8ffffb');water.addColorStop(.16,'#1ad8ef');water.addColorStop(1,'#038fd6')
+   const water='#6bcedd'
    c.beginPath()
    for(let j=0;j<=180;j++){
     const f=j/90-1,x=cx+f*reach
