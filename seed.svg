@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
-<ellipse cx="40" cy="65" rx="23" ry="5" fill="#49b6cb" stroke="#e2ffff" stroke-width="3"/>
-<g stroke="#64472b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M40 62 Q38 46 41 36" fill="none"/>
-<path d="M40 46 Q12 50 9 20 Q39 16 40 46Z" fill="#b6df5c"/>
-<path d="M40 40 Q36 12 70 10 Q70 42 40 40Z" fill="#9bd55b"/>
-<path d="M26 33L40 46M40 40L55 25" stroke-width="3"/>
-</g></svg>
+<defs>
+<linearGradient id="leaf" x1=".35" y1="0" x2=".65" y2="1"><stop stop-color="#faff8a"/><stop offset=".32" stop-color="#b8ff16"/><stop offset=".8" stop-color="#53b407"/><stop offset="1" stop-color="#207119"/></linearGradient>
+<linearGradient id="stem"><stop stop-color="#349211"/><stop offset=".55" stop-color="#e3ff37"/><stop offset="1" stop-color="#46af01"/></linearGradient>
+</defs>
+<ellipse cx="40" cy="63" rx="23" ry="6" fill="#036ac8" stroke="#a6fffc" stroke-width="2.5"/>
+<g stroke="#164f30" stroke-width="3.5" stroke-linejoin="round">
+<rect x="36" y="37" width="8" height="27" rx="4" fill="url(#stem)"/>
+<path fill="url(#leaf)" d="M40 46C20 51 6 42 5 24Q4 17 12 17C33 16 41 28 40 46ZM41 44Q37 9 69 10Q76 10 75 18Q72 46 41 44Z"/>
+</g>
+<path fill="#33770b" d="M41 48L16 28Q32 35 41 43Q51 28 66 21Z"/>
+<path d="M11 24Q17 21 24 24M50 25Q55 17 65 17" stroke="white" stroke-linecap="round" stroke-width="4" fill="none"/>
+</svg>
